@@ -1,0 +1,60 @@
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #112341;
+}
+.map text {
+  font:
+    600 17px "Inter Variable",
+    sans-serif;
+  letter-spacing: 1.2px;
+  fill: #bfd3ef;
+}
+.author {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #bed1f7;
+  text-decoration: none;
+  font-size: 13px;
+}
+.showgrid .feed .screen {
+  background: #112341;
+}
+.showgrid .link {
+  width: 100%;
+}
+.showgrid .controls b {
+  font-size: 11px;
+}
+.showgrid .trend .chart {
+  min-height: 95px;
+}
+.heading p {
+  margin-top: 9px;
+}
+.showgrid .side {
+  gap: 14px;
+}
+summary + .metrics {
+  margin-top: 18px;
+}
+.archive summary {
+  margin: 0;
+}
+.showgrid .bar select {
+  max-width: 55%;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .heading p {
+    font-size: 12px;
+  }
+  .map text {
+    font-size: 21px;
+  }
+  .author {
+    font-size: 12px;
+  }
+}

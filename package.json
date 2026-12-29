@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "check": "tsx --test tests/*.test.ts",
     "smoke": "node tests/smoke.mjs",
-    "benchmark": "tsx tests/benchmark.ts"
+    "benchmark": "tsx tests/benchmark.ts",
+    "showcase": "tsc --noEmit && vite build --mode showcase --config vite.showcase.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",

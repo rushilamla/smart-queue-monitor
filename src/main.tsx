@@ -1,3 +1,4 @@
+import { Recruiter } from "./recruiter";
 import { Calibration } from "./Calibration";
 import { Twin } from "./Twin";
 import { Pair } from "./Pair";
@@ -404,7 +405,7 @@ function Workspace({
     </>
   );
 }
-function Metrics({
+export function Metrics({
   values,
 }: {
   values: [typeof Users, string, string | number, string][];
@@ -426,7 +427,7 @@ function Metrics({
     </div>
   );
 }
-function Chart({
+export function Chart({
   data,
   other,
   marker,
@@ -499,7 +500,13 @@ function Chart({
     </div>
   );
 }
-function Analytics({ stats, replay }: { stats: Sample[]; replay: boolean }) {
+export function Analytics({
+  stats,
+  replay,
+}: {
+  stats: Sample[];
+  replay: boolean;
+}) {
   const waits = stats.flatMap((r) => r.waits),
     services = stats.flatMap((r) => r.services);
   function download() {
@@ -580,7 +587,7 @@ function Analytics({ stats, replay }: { stats: Sample[]; replay: boolean }) {
     </>
   );
 }
-function Lab() {
+export function Lab() {
   const [rate, R] = useState(90),
     [service, S] = useState(120),
     [base, B] = useState(2),
@@ -683,7 +690,7 @@ function Lab() {
               />
             </label>
           ))}
-          <Calibration apply={S} />
+          {import.meta.env.MODE !== "showcase" && <Calibration apply={S} />}
           <label>
             Leave after{" "}
             <select
@@ -956,4 +963,6 @@ function Notes() {
     </section>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  import.meta.env.MODE === "showcase" ? <Recruiter /> : <App />,
+);

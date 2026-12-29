@@ -1,0 +1,373 @@
+import React, { useState, useMemo, useEffect } from "react";
+import {
+  Users,
+  Clock3,
+  ScanLine,
+  UserRoundCheck,
+  Play,
+  Pause,
+  ArrowRight,
+  FlaskConical,
+  MonitorPlay,
+  Info,
+  ArrowUpRight,
+} from "lucide-react";
+import { mean, tracker, type Box, type Sample } from "./domain";
+import { Analytics, Lab, Metrics, Chart } from "./main";
+import "./showcase.css";
+
+const tabs = ["Tracking demo", "Simulation lab", "Project notes"];
+const icons = [MonitorPlay, FlaskConical, Info];
+function makeRun(gap: number) {
+  const step = tracker([
+    [0.18, 0.56, 0.58, 0.22],
+    [0.76, 0.56, 0.15, 0.22],
+  ]);
+  // Fixed service cycle. People walk to the next open position in a single line.
+  const people: number[] = [];
+  return Array.from({ length: 1201 }, (_, k) => {
+    const t = k / 10;
+    if (k % (10 * gap) === 0) people.push(0.035);
+    let front = 1.2;
+    const boxes: Box[] = [];
+    people.forEach((v, i) => {
+      const exit = t >= i * 10 + 16;
+      const x = Math.min(v + 0.012, exit ? 1.2 : Math.min(0.837, front - 0.09));
+      people[i] = x;
+      front = x;
+      if (x <= 1.04 && x >= 0)
+        boxes.push([x - 0.035, 0.467, 0.07, 0.233, 0.98]);
+    });
+    if (t % 21 < 10)
+      boxes.push([0.97 - (t % 21) * 0.099, 0.116, 0.07, 0.233, 0.96]);
+    return step({ t, boxes });
+  });
+}
+const stamp = (n: number) =>
+  String(Math.floor(n / 60)).padStart(2, "0") +
+  ":" +
+  String(Math.floor(n % 60)).padStart(2, "0");
+function Floor({ now }: { now: Sample }) {
+  return (
+    <svg
+      className="map"
+      viewBox="0 0 900 410"
+      aria-label="Generated overhead scene with tracked people in queue, at the counter and walking past"
+      role="img"
+    >
+      <defs>
+        <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+          <path d="M36 0H0V36" fill="none" stroke="#273e60" />
+        </pattern>
+      </defs>
+      <rect width="900" height="410" fill="url(#grid)" />
+      <path d="M35 165H867M35 338H867" stroke="#445c80" strokeWidth="3" />
+      <text x="42" y="44">
+        WALKWAY
+      </text>
+      <path
+        d="M842 37h-80l10 -8m-10 8 10 8"
+        fill="none"
+        stroke="#90acd5"
+        strokeWidth="2"
+      />
+      <rect
+        x="162"
+        y="187"
+        width="522"
+        height="128"
+        rx="12"
+        fill="#ffc85410"
+        stroke="#fcb94d"
+        strokeDasharray="8 7"
+        strokeWidth="2"
+      />
+      <rect
+        x="684"
+        y="187"
+        width="135"
+        height="128"
+        rx="12"
+        fill="#1ae3be16"
+        stroke="#28dec4"
+        strokeWidth="2"
+      />
+      <rect x="824" y="192" rx="10" width="43" height="123" fill="#207a74" />
+      <text x="845" y="254" textAnchor="middle" transform="rotate(-90 845 254)">
+        DESK
+      </text>
+      <path
+        d="M44 254H125l-12 -10m12 10 -12 10"
+        fill="none"
+        stroke="#87a5cb"
+        strokeWidth="3"
+      />
+      <text x="42" y="380">
+        ENTRY
+      </text>
+      <text x="190" y="380" style={{ fill: "#ffcb6a" }}>
+        QUEUE · {now.waiting}
+      </text>
+      <text x="684" y="380" style={{ fill: "#49f1d1" }}>
+        SERVICE · {now.serving}
+      </text>
+      {now.tracks.map(({ box: [x, y, w, h], zone, id }) => {
+        const c = zone === 0 ? "#ffbe4a" : zone === 1 ? "#35dbbd" : "#91b7ff";
+        return (
+          <g
+            key={id}
+            transform={
+              "translate(" +
+              (x + w / 2) * 900 +
+              " " +
+              (y + h * 0.63) * 410 +
+              ")"
+            }
+          >
+            <rect
+              x="-30"
+              y="-39"
+              width="60"
+              height="76"
+              rx="9"
+              stroke={c}
+              strokeWidth="2"
+              fill={c + "10"}
+            />
+            <ellipse rx="12" ry="22" cx="-3" cy="6" fill={c} />
+            <circle
+              r="13"
+              cy="6"
+              cx="4"
+              fill="#f1cfb1"
+              stroke="#122444"
+              strokeWidth="3"
+            />
+            <text y="-18" textAnchor="middle" style={{ fill: c, fontSize: 16 }}>
+              #{id}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+function Demo({ open }: { open: () => void }) {
+  const [gap, set] = useState(7),
+    [index, tick] = useState(452),
+    [playing, play] = useState(true);
+  const rows = useMemo(() => makeRun(gap), [gap]);
+  useEffect(() => {
+    if (!playing) return;
+    const id = setInterval(() => tick((i) => (i + 2) % 1201), 100);
+    return () => clearInterval(id);
+  }, [playing]);
+  const now = rows[index],
+    past = rows.slice(0, index + 1),
+    waits = past.flatMap((r) => r.waits),
+    service = past.flatMap((r) => r.services);
+  return (
+    <>
+      <Metrics
+        values={[
+          [Users, "People in view", now.tracks.length, "All zones"],
+          [ScanLine, "In queue", now.waiting, "Amber area"],
+          [UserRoundCheck, "At service", now.serving, "Teal area"],
+          [
+            Clock3,
+            "Mean wait",
+            waits.length ? mean(waits).toFixed(1) + "s" : "—",
+            waits.length + " complete waits",
+          ],
+        ]}
+      />
+      <div className="grid showgrid">
+        <section className="card feed">
+          <div className="bar">
+            <h3>Service desk</h3>
+            <select
+              aria-label="Arrival pattern"
+              value={gap}
+              onChange={(e) => set(+e.target.value)}
+            >
+              <option value="12">Quiet · every 12s</option>
+              <option value="7">Busy · every 7s</option>
+              <option value="5">Rush · every 5s</option>
+            </select>
+          </div>
+          <div className="screen">
+            <Floor now={now} />
+          </div>
+          <div className="controls">
+            <button
+              aria-label={playing ? "Pause" : "Play"}
+              onClick={() => play(!playing)}
+            >
+              {playing ? <Pause /> : <Play />}
+            </button>
+            <code>{stamp(now.t)}</code>
+            <input
+              aria-label="Scene time"
+              type="range"
+              max={1200}
+              value={index}
+              onChange={(e) => {
+                tick(+e.target.value);
+                play(false);
+              }}
+            />
+            <code>02:00</code>
+            <b>2×</b>
+          </div>
+        </section>
+        <div className="side">
+          <section className="card panel trend">
+            <h3>Queue length</h3>
+            <Chart
+              data={rows.filter((_, i) => i % 10 === 0).map((r) => r.waiting)}
+              marker={index / 1200}
+            />
+            <div className="ends">
+              <span>00:00</span>
+              <span>02:00</span>
+            </div>
+            <div className="row">
+              Mean service time
+              <b>{service.length ? mean(service).toFixed(1) + "s" : "—"}</b>
+            </div>
+          </section>
+          <section className="card panel">
+            <h3>Would another counter help?</h3>
+            <p>
+              Compare staffing costs, queues and walkouts over 30 simulated
+              hours per plan.
+            </p>
+            <button className="link" onClick={open}>
+              Open simulation lab <ArrowRight />
+            </button>
+          </section>
+        </div>
+      </div>
+      <details className="card panel archive">
+        <summary>Full run analytics and CSV</summary>
+        <Analytics stats={rows} replay={true} />
+      </details>
+    </>
+  );
+}
+function Notes() {
+  return (
+    <section className="card panel notes">
+      {[
+        [
+          "What you can try here",
+          "Change arrival rates, follow IDs and seek through a generated scene. Synthetic bounding boxes enter the same TypeScript tracking and zone logic used by the local application. The public site runs in your browser without camera access.",
+        ],
+        [
+          "How the local application works",
+          "A Python FastAPI worker runs YOLOv8n on video or webcam frames. Motion prediction and box overlap maintain temporary IDs. Each person’s bottom centre determines polygon occupancy. The local edition also supports WebRTC phone pairing, two feeds and opt-in SQLite snapshots.",
+        ],
+        [
+          "How waiting is measured",
+          "Time from entering the queue to reaching service is recorded separately from time at the desk. A person first seen in a zone has an unknown start time. Lost tracks are excluded from completed durations. Detection and intent can differ.",
+        ],
+        [
+          "Measured limitation · 1.08 people per frame",
+          "A local check of 13 visually reviewed frames from one reception clip produced a mean absolute count error of 1.08 people, with a signed bias of −1.08. Occlusion contributed to missed people. These provisional labels do not establish general accuracy or wait prediction performance.",
+        ],
+        [
+          "Simulation assumptions",
+          "Each plan uses the same 30 random seeds, Poisson arrivals and uniformly distributed service durations from half to 1.5 times the configured mean. The objective is the least expensive plan within budget where at least 95% of arrivals begin service within five minutes in 27 of 30 trials. Walkouts are treated as misses. Results are illustrative.",
+        ],
+      ].map(([h, p]) => (
+        <article key={h}>
+          <h3>{h}</h3>
+          <p>{p}</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+export function Recruiter() {
+  const [tab, select] = useState(0);
+  function go(i: number) {
+    select(i);
+    window.scrollTo(0, 0);
+  }
+  return (
+    <>
+      <header>
+        <div className="wrap top">
+          <button className="logo" onClick={() => go(0)}>
+            <span>
+              <i />
+              <i />
+              <i />
+            </span>
+            Queue<b>IQ</b>
+          </button>
+          <nav>
+            {tabs.map((s, i) => {
+              const Icon = icons[i];
+              return (
+                <button key={s} aria-pressed={tab === i} onClick={() => go(i)}>
+                  <Icon />
+                  {s}
+                </button>
+              );
+            })}
+          </nav>
+          <a
+            className="author"
+            href="https://github.com/rushilamla"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            @rushilamla <ArrowUpRight />
+          </a>
+        </div>
+      </header>
+      <main className="wrap">
+        <div className="heading">
+          <div>
+            <div className="eyebrow">
+              <i />
+              {
+                [
+                  "SYNTHETIC TRACKING DEMO",
+                  "STAFFING SCENARIOS",
+                  "BEHIND THE PROJECT",
+                ][tab]
+              }
+            </div>
+            <h1>
+              {["Queue monitor", "Simulation lab", "How QueueIQ works"][tab]}
+            </h1>
+            <p>
+              {
+                [
+                  "Change the arrival rate to see a line form. Follow each ID from entry to service.",
+                  "Test how many counters can meet a five-minute wait target within budget.",
+                  "Tracking, measurement and validation.",
+                ][tab]
+              }
+            </p>
+          </div>
+        </div>
+        {tab === 0 ? (
+          <Demo open={() => go(1)} />
+        ) : tab === 1 ? (
+          <Lab />
+        ) : (
+          <Notes />
+        )}
+        <footer>
+          QueueIQ · Interactive demo{" "}
+          <button onClick={() => go(2)}>
+            Project notes <ArrowRight />
+          </button>
+        </footer>
+      </main>
+    </>
+  );
+}
