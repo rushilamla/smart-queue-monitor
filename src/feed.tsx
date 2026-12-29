@@ -1,3 +1,4 @@
+import { discover } from "./discovery";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Maximize,
@@ -197,6 +198,7 @@ export function Feed({
     [edit, choose] = useState(-1);
   const [draft, draw] = useState(zones),
     start = useRef<number[] | null>(null);
+  const [hint, message] = useState("");
   const current = edit >= 0 ? draft : zones;
   function point(e: React.PointerEvent) {
     const b = e.currentTarget.getBoundingClientRect();
@@ -242,6 +244,7 @@ export function Feed({
             aria-pressed={edit >= 0}
             onClick={() => {
               v().pause();
+              message("");
               draw(zones);
               choose(edit < 0 ? 0 : -1);
             }}
@@ -263,6 +266,25 @@ export function Feed({
       {edit >= 0 && (
         <div className="editor">
           <span>Drag to draw</span>
+          <button
+            onClick={() => {
+              const suggested = discover(
+                rows.filter((r) => r.t <= time),
+                draft[1],
+              );
+              if (suggested) {
+                draw([suggested, draft[1]]);
+                choose(0);
+              }
+              message(
+                suggested
+                  ? "Possible line found. Review the amber area before applying."
+                  : "No clear line. Look for 3 or more aligned people staying still for 2 seconds, or draw manually.",
+              );
+            }}
+          >
+            Suggest queue
+          </button>
           {["Queue", "Service"].map((s, i) => (
             <button key={s} aria-pressed={edit === i} onClick={() => choose(i)}>
               {s}
@@ -282,6 +304,7 @@ export function Feed({
             <Check /> Apply
           </button>
           <button onClick={() => choose(-1)}>Cancel</button>
+          {hint && <small role="status">{hint}</small>}
           {invalid && (
             <small>Use separate areas at least 4% wide and tall.</small>
           )}

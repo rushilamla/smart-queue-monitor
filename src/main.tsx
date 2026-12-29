@@ -1,4 +1,6 @@
+import { staffing } from "./staffing";
 import { benchmark } from "./benchmark";
+import { Secondary } from "./Secondary";
 import { History } from "./History";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -183,6 +185,8 @@ function Workspace({
   go: (v: number) => void;
 }) {
   const [zones, save] = useState<Zone[]>(defaults);
+  const [second, attach] = useState<Input | null>(null);
+  const secondFile = useRef<HTMLInputElement>(null);
   const feed = useSource(source, zones),
     { rows, now, time, replay } = feed;
   const history = rows.filter((r) => r.t <= time),
@@ -217,57 +221,102 @@ function Workspace({
             ],
           ]}
         />
-        <div className="grid">
-          <Feed {...{ feed, source, zones, save }} />
-          <div className="side">
-            <section className="card panel">
-              <div className="bar">
-                <h3>Zone occupancy</h3>
-                <Radio className="teal" />
-              </div>
-              <div className="distribution">
-                {[
-                  now.waiting,
-                  now.serving,
-                  now.tracks.length - now.waiting - now.serving,
-                ].map((n, i) => (
-                  <span key={i} className={"c" + i} style={{ flex: n }} />
-                ))}
-              </div>
-              {["Queue zone", "Service zone", "Outside zones"].map((s, i) => (
-                <div className="row" key={s}>
-                  <i className={"c" + i} />
-                  {s}
-                  <b>
-                    {recorded
-                      ? [
-                          now.waiting,
-                          now.serving,
-                          now.tracks.length - now.waiting - now.serving,
-                        ][i]
-                      : "—"}
-                  </b>
-                </div>
-              ))}
-            </section>
-            <section className="card panel trend">
-              <div className="bar">
-                <h3>People in view</h3>
-                <small>{replay ? "Full replay" : "Recent samples"}</small>
-              </div>
-              <Chart
-                data={stats.map((r) => r.tracks.length)}
-                marker={replay ? time / (feed.duration || 1) : 1}
-              />
-              <div className="ends">
-                <span>{clock(stats[0]?.t ?? 0)}</span>
-                <span>{clock(stats.at(-1)?.t ?? 0)}</span>
-              </div>
-              <button className="link" onClick={() => go(1)}>
-                View analytics <ArrowRight />
+        <div className="compare">
+          {second ? (
+            <>
+              <small>
+                Metrics and history refer to feed 1. Changing the primary source
+                closes both feeds.
+              </small>
+              <button onClick={() => attach(null)}>
+                <X />
+                Disconnect feed 2
               </button>
-            </section>
-          </div>
+            </>
+          ) : (
+            <>
+              <button onClick={() => secondFile.current?.click()}>
+                <Upload />
+                Add second video
+              </button>
+              {source.kind !== "Webcam" && (
+                <button
+                  onClick={() => attach({ name: "Camera 2", kind: "Webcam" })}
+                >
+                  <Camera />
+                  Add webcam
+                </button>
+              )}
+            </>
+          )}
+          <input
+            ref={secondFile}
+            hidden
+            type="file"
+            accept="video/*"
+            aria-label="Second video"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) attach({ kind: "Upload", name: file.name, file });
+              e.target.value = "";
+            }}
+          />
+        </div>
+        <div className={second ? "grid dual" : "grid"}>
+          <Feed {...{ feed, source, zones, save }} />
+          {second ? (
+            <Secondary source={second} />
+          ) : (
+            <div className="side">
+              <section className="card panel">
+                <div className="bar">
+                  <h3>Zone occupancy</h3>
+                  <Radio className="teal" />
+                </div>
+                <div className="distribution">
+                  {[
+                    now.waiting,
+                    now.serving,
+                    now.tracks.length - now.waiting - now.serving,
+                  ].map((n, i) => (
+                    <span key={i} className={"c" + i} style={{ flex: n }} />
+                  ))}
+                </div>
+                {["Queue zone", "Service zone", "Outside zones"].map((s, i) => (
+                  <div className="row" key={s}>
+                    <i className={"c" + i} />
+                    {s}
+                    <b>
+                      {recorded
+                        ? [
+                            now.waiting,
+                            now.serving,
+                            now.tracks.length - now.waiting - now.serving,
+                          ][i]
+                        : "—"}
+                    </b>
+                  </div>
+                ))}
+              </section>
+              <section className="card panel trend">
+                <div className="bar">
+                  <h3>People in view</h3>
+                  <small>{replay ? "Full replay" : "Recent samples"}</small>
+                </div>
+                <Chart
+                  data={stats.map((r) => r.tracks.length)}
+                  marker={replay ? time / (feed.duration || 1) : 1}
+                />
+                <div className="ends">
+                  <span>{clock(stats[0]?.t ?? 0)}</span>
+                  <span>{clock(stats.at(-1)?.t ?? 0)}</span>
+                </div>
+                <button className="link" onClick={() => go(1)}>
+                  View analytics <ArrowRight />
+                </button>
+              </section>
+            </div>
+          )}
         </div>
         <section className="card panel tracks">
           <div className="bar">
@@ -318,7 +367,7 @@ function Workspace({
       )}
       {tab === 2 && <Lab />}
       {tab === 3 && <Notes />}
-      {source.kind === "Webcam" && tab !== 0 && (
+      {(source.kind === "Webcam" || second?.kind === "Webcam") && tab !== 0 && (
         <div className="warning">
           Camera session open ·{" "}
           <button onClick={() => go(0)}>Return to monitor</button>
@@ -508,6 +557,9 @@ function Lab() {
     [service, S] = useState(120),
     [base, B] = useState(2),
     [proposed, P] = useState(4),
+    [separate, split] = useState(false),
+    [cost, setCost] = useState(150),
+    [budget, setBudget] = useState(1200),
     [rush, U] = useState(false),
     [minute, M] = useState(30),
     [playing, play] = useState(true);
@@ -525,7 +577,10 @@ function Lab() {
     [rate, service, rush],
   );
   const a = runs[base - 1],
-    b = runs[proposed - 1],
+    b = useMemo(
+      () => simulate(rate, service, proposed, 42, rush, separate),
+      [rate, service, proposed, rush, separate],
+    ),
     trials = useMemo(
       () =>
         Array.from({ length: 8 }, (_, i) =>
@@ -536,16 +591,25 @@ function Lab() {
               i + 1,
               42 + j,
               rush,
+              separate,
             );
             return { p95, series };
           }),
         ),
-      [rate, service, rush],
+      [rate, service, rush, separate],
     ),
-    target =
-      trials.findIndex(
-        (waits) => waits.filter((n) => n.p95 <= 300).length >= 27,
-      ) + 1;
+    baselineTrials = useMemo(
+      () =>
+        separate
+          ? Array.from({ length: 30 }, (_, i) =>
+              simulate(rate, service, base, 42 + i, rush),
+            )
+          : trials[base - 1],
+      [separate, rate, service, base, rush, trials],
+    ),
+    plan = staffing(trials, cost, budget),
+    target = plan.best?.counters,
+    chosen = plan.rates[proposed - 1];
   return (
     <>
       <Metrics
@@ -568,6 +632,8 @@ function Lab() {
               [service, S, "Mean service (sec)", 30, 300],
               [base, B, "Baseline counters", 1, 8],
               [proposed, P, "Proposed counters", 1, 8],
+              [cost, setCost, "Hourly cost per counter (₹)", 50, 500],
+              [budget, setBudget, "Hourly budget (₹)", 100, 4000],
             ] as const
           ).map(([n, set, label, min, max]) => (
             <label key={label}>
@@ -590,6 +656,19 @@ function Lab() {
             />{" "}
             Double arrivals in minutes 20–29
           </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={separate}
+              onChange={(e) => split(e.target.checked)}
+            />{" "}
+            Separate lines for proposed plan
+          </label>
+          <small>
+            {separate
+              ? "Customers join the shortest line including the person at service. Ties go to the lowest counter number."
+              : "All counters draw from one shared line."}
+          </small>
           <button
             onClick={() => {
               R(90);
@@ -597,6 +676,9 @@ function Lab() {
               B(2);
               P(4);
               U(false);
+              split(false);
+              setCost(150);
+              setBudget(1200);
               M(0);
             }}
           >
@@ -653,23 +735,72 @@ function Lab() {
             ))}
           </div>
           <p>Proposed queue · {b.series[minute]} waiting</p>
-          <div className="dots">
-            {Array.from({ length: b.series[minute] }, (_, i) => (
-              <i className="blue" key={i} />
-            ))}
-          </div>
+          {separate ? (
+            <div className="lanes">
+              {Array.from({ length: proposed }, (_, lane) => {
+                const count = b.people.filter(
+                  (p) =>
+                    p.lane === lane &&
+                    p.enter <= minute * 60 &&
+                    p.start > minute * 60,
+                ).length;
+                return (
+                  <div key={lane}>
+                    <b>
+                      C{lane + 1} · {count}
+                    </b>
+                    <div className="dots">
+                      {Array.from({ length: count }, (_, j) => (
+                        <i key={j} className="blue" />
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="dots">
+              {Array.from({ length: b.series[minute] }, (_, i) => (
+                <i className="blue" key={i} />
+              ))}
+            </div>
+          )}
           <div className="tip">
+            <div>
+              <b>₹{chosen.spend} / hour</b> ·{" "}
+              {chosen.spend > budget
+                ? "₹" + (chosen.spend - budget) + " over budget"
+                : "₹" + (budget - chosen.spend) + " remaining"}{" "}
+              · Target met in {chosen.hits}/30 runs
+            </div>
             {target ? (
               <>
-                <b>{target} counters</b> is the smallest plan keeping the 95th
-                percentile wait within five minutes in at least 27 of 30
-                simulated hours.{" "}
+                <b>
+                  {target} {target === 1 ? "counter" : "counters"} at ₹
+                  {target * cost}/hour
+                </b>{" "}
+                is the lowest-cost plan keeping the 95th percentile wait within
+                five minutes in at least 27 of 30 simulated hours.{" "}
                 <button onClick={() => P(target)}>
                   Apply plan <ArrowRight />
                 </button>
               </>
             ) : (
-              "No plan up to eight counters meets the five-minute p95 target in 27 of 30 hours."
+              <>
+                {plan.minimum
+                  ? "The lowest-cost plan hitting the target costs ₹" +
+                    plan.minimum.spend +
+                    "/hour."
+                  : "No plan up to eight counters meets the target in 27 of 30 hours."}{" "}
+                {plan.fallback ? (
+                  <button onClick={() => P(plan.fallback!.counters)}>
+                    Use best affordable plan · {plan.fallback.counters} counters
+                    ({plan.fallback.hits}/30)
+                  </button>
+                ) : (
+                  "Budget cannot cover one counter."
+                )}
+              </>
             )}
           </div>
         </section>
@@ -696,7 +827,7 @@ function Lab() {
             </thead>
             <tbody>
               {[5, 15, 30, 60].map((m) => {
-                const first = trials[base - 1].map((r) => r.series[m]),
+                const first = baselineTrials.map((r) => r.series[m]),
                   next = trials[proposed - 1].map((r) => r.series[m]);
                 return (
                   <tr key={m}>
@@ -717,9 +848,10 @@ function Lab() {
       <p>
         Chart and totals use seed 42. The proposed plan hits the five-minute p95
         goal in {trials[proposed - 1].filter((n) => n.p95 <= 300).length} of 30
-        trials (seeds 42–71). One shared line, random arrivals and uniformly
-        distributed service times. Waits include everyone arriving within the
-        hour, even if served later. This is not a forecast from the video.
+        trials (seeds 42–71). The baseline always uses a shared line. Both plans
+        use the same random arrivals and uniformly distributed service times.
+        Waits include everyone arriving within the hour, even if served later.
+        This is not a forecast from the video.
       </p>
     </>
   );
@@ -777,11 +909,11 @@ function Notes() {
         ],
         [
           "Detection and tracking",
-          "New IDs require 45% confidence. Established tracks can use 35–45% detections when overlap is strong. Short-term horizontal motion helps reconnect IDs across gaps. Occlusions, motion and missing frames can split or swap IDs. Confidence is a model score, not measured accuracy. Heat shows the last 80 samples.",
+          "New IDs require 45% confidence. Established tracks can use 35–45% detections when overlap is strong. Short-term two-axis motion helps reconnect IDs across gaps. Occlusions, motion and missing frames can split or swap IDs. Confidence is a model score, not measured accuracy. Heat shows the last 80 samples.",
         ],
         [
           "Zone measurements",
-          "Use the dashed square to draw two non-overlapping regions. The bottom centre of a detection determines occupancy. Configure zones for each camera. Occupancy alone cannot establish intent or staffing.",
+          "Use the dashed square to draw two non-overlapping regions. The bottom centre of a detection determines occupancy. Suggest queue looks for three or more aligned people with little movement for two seconds. Review suggested areas before applying. Configure each feed separately. Occupancy alone cannot establish intent or staffing.",
         ],
         [
           "Wait and service",

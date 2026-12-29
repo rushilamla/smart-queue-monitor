@@ -798,3 +798,46 @@ summary {
   max-height: 320px;
   overflow: auto;
 }
+.compare,
+.summary,
+.lanes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.compare {
+  justify-content: flex-end;
+  margin: -12px 0 10px;
+  color: var(--primary);
+}
+.dual {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.secondary {
+  min-width: 0;
+}
+.summary {
+  margin-top: 10px;
+  padding: 12px;
+  background: #e4ecff;
+  border-radius: 10px;
+}
+.lanes > div {
+  flex: 1;
+  min-width: 55px;
+  padding: 6px;
+  background: #f5f8fc;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.lanes {
+  align-items: start;
+}
+@media (max-width: 940px) {
+  .dual {
+    grid-template-columns: 1fr;
+  }
+}

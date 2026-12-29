@@ -37,6 +37,8 @@ try {
   );
   await click("Occupancy heatmap");
   await click("Edit zones");
+  await click("Suggest queue");
+  await p.locator(".editor [role=status]").waitFor();
   await click("Apply");
   await click("Analytics");
   const download = p.waitForEvent("download");
@@ -49,6 +51,8 @@ try {
   await click("Pause simulation");
   await p.getByLabel("Double arrivals", { exact: false }).check();
   await click("Apply plan");
+  await p.getByLabel("Separate lines for proposed plan").check();
+  await p.locator(".lanes").waitFor();
   await p.screenshot({ path: ".local/lab.png" });
   await p.setViewportSize({ width: 390, height: 844 });
   for (const name of [
@@ -67,9 +71,25 @@ try {
   }
   await p.screenshot({ path: ".local/mobile.png" });
   await click("Change source");
-  await p.locator("input[type=file]").setInputFiles("sample.mp4");
+  await p.locator("dialog input[type=file]").setInputFiles("sample.mp4");
   await p.waitForSelector(".box", { timeout: 45000 });
   console.log("Upload detected");
+  await click("Add webcam");
+  await p.waitForFunction(
+    () => document.querySelector(".secondary video")?.srcObject?.active,
+  );
+  await p.evaluate(
+    () =>
+      (window.secondTrack = document
+        .querySelector(".secondary video")
+        .srcObject.getTracks()[0]),
+  );
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await click("Disconnect feed 2");
+  await p.waitForFunction(() => window.secondTrack.readyState === "ended");
+  assert.equal(await p.locator("video").count(), 1);
   await click("Change source");
   await p.getByText("Use webcam").click();
   await p.waitForFunction(

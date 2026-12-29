@@ -13,6 +13,7 @@ export type Track = {
   last: number;
   partial: boolean;
   vx: number;
+  vy: number;
   hits: number;
 };
 export type Sample = {
@@ -60,6 +61,7 @@ export function tracker(zones: Zone[]) {
         if (weak && (p.hits < 2 || t - p.last > 0.5)) continue;
         const predicted: Box = [...p.box];
         predicted[0] += p.vx * Math.min(0.6, t - p.last);
+        predicted[1] += p.vy * Math.min(0.6, t - p.last);
         const score = Math.max(
           overlap(predicted, box),
           0.7 * overlap(p.box, box),
@@ -83,6 +85,12 @@ export function tracker(zones: Zone[]) {
         id: prev?.id ?? next++,
         box,
         hits: (prev?.hits ?? 0) + 1,
+        vy:
+          prev && t > prev.last
+            ? 0.35 * prev.vy +
+              (0.65 * (box[1] + box[3] / 2 - prev.box[1] - prev.box[3] / 2)) /
+                (t - prev.last)
+            : 0,
         vx:
           prev && t > prev.last
             ? 0.35 * prev.vx +
@@ -134,8 +142,10 @@ export function simulate(
   n: number,
   seed = 42,
   rush = false,
+  separate = false,
 ) {
-  // One FIFO queue. Paired runs consume exactly two draws for each customer.
+  const lanes = Array.from({ length: n }, () => [] as number[]);
+  // FIFO service. Paired runs consume exactly two draws for each customer.
   const random = () =>
     ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) + 0.5) / 4294967296;
   const free = Array(n).fill(0) as number[];
@@ -146,9 +156,14 @@ export function simulate(
     const limit = s + 60;
     const intensity = rate * (rush && s >= 1200 && s < 1800 ? 2 : 1);
     while ((s += (-Math.log(random()) * 3600) / intensity) < limit) {
-      const lane = free.indexOf(Math.min(...free)),
+      if (separate)
+        for (const lane of lanes)
+          while (lane.length && lane[0] <= s) lane.shift();
+      const sizes = separate ? lanes.map((q) => q.length) : free;
+      const lane = sizes.indexOf(Math.min(...sizes)),
         start = Math.max(s, free[lane]);
       const end = start + duration * (0.5 + random());
+      if (separate) lanes[lane].push(end);
       free[lane] = end;
       people.push({ enter: s, start, end, lane });
     }
