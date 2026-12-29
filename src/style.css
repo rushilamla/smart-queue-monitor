@@ -841,3 +841,47 @@ summary {
     grid-template-columns: 1fr;
   }
 }
+.pair {
+  text-align: center;
+}
+.pair img {
+  display: block;
+  margin: 10px auto;
+  background: white;
+  max-width: 100%;
+}
+.pair details {
+  margin-bottom: 12px;
+}
+.twin svg {
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+  background: #122442;
+  border-radius: 12px;
+  display: block;
+}
+.twin text {
+  font:
+    600 18px "Inter Variable",
+    sans-serif;
+  text-anchor: middle;
+  fill: #e2eeff;
+}
+.twin .lanes,
+.twin .summary {
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+.twin .lanes {
+  background: #e4ecff;
+  padding: 12px;
+  border-radius: 10px;
+}
+.lab .controls {
+  padding-inline: 0;
+}
+.lab .controls input {
+  width: 60px;
+}

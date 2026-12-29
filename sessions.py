@@ -27,7 +27,7 @@ class Observation(BaseModel):
 
 class Snapshot(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    source: Literal["Replay", "Webcam", "Upload"]
+    source: Literal["Replay", "Webcam", "Upload", "Phone"]
     rows: list[Observation] = Field(min_length=1, max_length=1500)
 
     @model_validator(mode="after")

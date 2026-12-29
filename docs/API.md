@@ -9,3 +9,5 @@ Run the worker on 127.0.0.1 port 8719. Open /docs for FastAPI's interactive inte
 ## Optional snapshots
 
 GET /api/sessions lists summaries in reverse insertion order. POST application/json to the same path with source (Replay, Upload or Webcam) and rows containing t, detected, waiting, serving, waits and services. Durations are numeric arrays in seconds. Strictly increasing times, 1–1500 rows and a 1 MB request limit apply. Identical snapshots reuse an ID. GET /api/sessions/{id} returns the snapshot. DELETE on that path removes it. These routes operate on a single local database. Never expose them to the internet.
+
+Phone is an additional snapshot source. POST /api/pair starts a temporary signalling listener on explicit request. GET and DELETE /api/pair require the owner token. See PHONE.md.

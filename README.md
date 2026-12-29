@@ -37,3 +37,5 @@ The monitor uses short-term overlap tracking and rectangular zones. Live data st
 
 [Demo walkthrough](docs/DEMO.md) · [Implementation plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Evaluation](docs/EVALUATION.md) · [Privacy](SECURITY.md) · [Contributor guidance](AGENTS.md)
 **Additional controls** — Try queue suggestions in the zone editor, add a second local feed and compare shared versus separate lines with an hourly staffing budget. See [the walkthrough](docs/DEMO.md) for scope and assumptions.
+
+**Phone and facility tools** — See [phone pairing](docs/PHONE.md) for private Wi-Fi and HTTPS requirements. Both feeds support concave polygon zones. Simulation lab includes an animated schematic, customer patience and optional service-time import. The legacy rectangular zones remain available.

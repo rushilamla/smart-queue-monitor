@@ -7,10 +7,12 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from sessions import router
+from pairing import router as pairing_router
 from engine import LIMIT, ROOT, detect, decode
 
 app = FastAPI(title="QueueIQ local inference")
 app.include_router(router)
+app.include_router(pairing_router)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
 
 

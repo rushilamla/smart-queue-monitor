@@ -5,3 +5,5 @@ numpy>=1.26,<3
 ultralytics==8.4.34
 torch>=2.2,<3
 pydantic>=2.7,<3
+qrcode>=8,<9
+cryptography>=42

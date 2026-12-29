@@ -13,7 +13,7 @@ with tempfile.TemporaryDirectory() as temp:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     url = f"http://127.0.0.1:{port}"
-    env = dict(os.environ, QUEUEIQ_DB=str(Path(temp) / "test.db"), QUEUEIQ_TEST_URL=url)
+    env = dict(os.environ, QUEUEIQ_TLS_DIR=temp, QUEUEIQ_PAIR_IP="127.0.0.1", QUEUEIQ_DB=str(Path(temp) / "test.db"), QUEUEIQ_TEST_URL=url)
     app = subprocess.Popen([sys.executable, "-m", "uvicorn", "server:app",
                             "--port", str(port), "--log-level", "warning"], env=env)
     try:
@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory() as temp:
                 time.sleep(0.2)
         else:
             raise RuntimeError("Test worker did not start")
-        subprocess.run(["node", "tests/history.mjs"], env=env, check=True)
+        subprocess.run(["node", "tests/phone.mjs" if "--phone" in sys.argv else "tests/history.mjs"], env=env, check=True)
     finally:
         app.terminate()
         app.wait()

@@ -53,6 +53,14 @@ try {
   await click("Apply plan");
   await p.getByLabel("Separate lines for proposed plan").check();
   await p.locator(".lanes").waitFor();
+  await p.getByLabel("Customer patience").selectOption("2");
+  await p.getByLabel("Simulation speed").selectOption("5");
+  await p.locator(".twin svg").waitFor();
+  await click("Load observed service time");
+  await p
+    .locator(".lab [role=status]")
+    .filter({ hasText: /session/ })
+    .waitFor();
   await p.screenshot({ path: ".local/lab.png" });
   await p.setViewportSize({ width: 390, height: 844 });
   for (const name of [

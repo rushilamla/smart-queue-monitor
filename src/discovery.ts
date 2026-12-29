@@ -1,3 +1,4 @@
+import { conflict, contains } from "./geometry";
 import type { Sample, Zone, Track } from "./domain";
 const foot = ({ box: [x, y, w, h] }: Track) => [x + w / 2, y + h];
 // Suggest only. A stationary group can also be an audience or seated visitors.
@@ -5,11 +6,11 @@ export function discover(rows: Sample[], service: Zone): Zone | null {
   const last = rows.at(-1);
   if (!last) return null;
   const recent = rows.filter((r) => r.t >= last.t - 3);
-  const [sx, sy, sw, sh] = service;
+  // Use the actual service boundary.
   const points = last.tracks
     .map((p) => {
       const [x, y] = foot(p);
-      if (x >= sx && x <= sx + sw && y >= sy && y <= sy + sh) return null;
+      if (contains(service, x, y)) return null;
       const past = recent.flatMap((r) =>
         r.tracks
           .filter((q) => q.id === p.id)
@@ -61,7 +62,7 @@ export function discover(rows: Sample[], service: Zone): Zone | null {
         t = Math.max(0, Math.min(...ys) - 0.05);
       const r = Math.min(1, Math.max(...xs) + 0.045),
         bottom = Math.min(1, Math.max(...ys) + 0.05);
-      if (l < sx + sw && r > sx && t < sy + sh && bottom > sy) continue;
+      if (conflict(service, [l, t, r - l, bottom - t])) continue;
       best = line.length;
       zone = [l, t, r - l, bottom - t];
     }

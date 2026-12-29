@@ -1,3 +1,4 @@
+import { polygon, vertices, conflict, type Point } from "./geometry";
 import { discover } from "./discovery";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -21,7 +22,9 @@ import {
 
 export type Input = {
   name: string;
-  kind: "Replay" | "Webcam" | "Upload";
+  kind: "Replay" | "Webcam" | "Upload" | "Phone";
+  stream?: MediaStream;
+  peer?: RTCPeerConnection;
   file?: File;
 };
 export const demo: Input = { name: "Clinic reception", kind: "Replay" };
@@ -39,7 +42,7 @@ export function useSource(source: Input, zones: Zone[]) {
     [error, fail] = useState(""),
     [aspect, ratio] = useState(16 / 9);
   const replay = source.kind === "Replay",
-    live = source.kind === "Webcam";
+    live = source.kind === "Webcam" || source.kind === "Phone";
   useEffect(() => {
     const v = video.current!,
       controller = new AbortController(),
@@ -100,10 +103,27 @@ export function useSource(source: Input, zones: Zone[]) {
           if (!signal.aborted) set(rows);
         }
         if (live) {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: false,
-          });
+          if (source.peer) {
+            const pc = source.peer;
+            pc.onconnectionstatechange = () => {
+              if (
+                ["failed", "disconnected", "closed"].includes(
+                  pc.connectionState,
+                ) &&
+                !signal.aborted
+              ) {
+                fail("Phone disconnected. Pair again to resume.");
+                pc.close();
+                v.pause();
+              }
+            };
+          }
+          stream =
+            source.stream ??
+            (await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false,
+            }));
           if (signal.aborted) {
             stream.getTracks().forEach((t) => t.stop());
             return;
@@ -127,6 +147,7 @@ export function useSource(source: Input, zones: Zone[]) {
     start();
     return () => {
       controller.abort();
+      source.peer?.close();
       clearTimeout(timer);
       stream?.getTracks().forEach((t) => t.stop());
       v.removeEventListener("seeking", reset);
@@ -199,6 +220,10 @@ export function Feed({
   const [draft, draw] = useState(zones),
     start = useRef<number[] | null>(null);
   const [hint, message] = useState("");
+  const [points, add] = useState<Point[] | null>(null);
+  const candidate = points && polygon(points);
+  const coords = (ps: Point[]) =>
+    ps.map(([x, y]) => x * 1000 + "," + y * 1000).join(" ");
   const current = edit >= 0 ? draft : zones;
   function point(e: React.PointerEvent) {
     const b = e.currentTarget.getBoundingClientRect();
@@ -215,11 +240,7 @@ export function Feed({
   const v = () => video.current!;
   const [a, b] = draft;
   const invalid =
-    draft.some((r) => r[2] < 0.04 || r[3] < 0.04) ||
-    (a[0] < b[0] + b[2] &&
-      b[0] < a[0] + a[2] &&
-      a[1] < b[1] + b[3] &&
-      b[1] < a[1] + a[3]);
+    draft.some((r) => r[2] < 0.04 || r[3] < 0.04) || conflict(a, b);
   return (
     <section className="card feed">
       <div className="bar">
@@ -245,6 +266,7 @@ export function Feed({
             onClick={() => {
               v().pause();
               message("");
+              add(null);
               draw(zones);
               choose(edit < 0 ? 0 : -1);
             }}
@@ -265,9 +287,42 @@ export function Feed({
       </div>
       {edit >= 0 && (
         <div className="editor">
-          <span>Drag to draw</span>
+          <button aria-pressed={points === null} onClick={() => add(null)}>
+            Rectangle
+          </button>
+          <button aria-pressed={!!points} onClick={() => add([])}>
+            Polygon
+          </button>
+          {points ? (
+            <>
+              <span>Tap corners · {points.length}/24</span>
+              <button
+                disabled={!points.length}
+                onClick={() => add(points.slice(0, -1))}
+              >
+                Undo
+              </button>
+              <button
+                disabled={!candidate}
+                onClick={() => {
+                  if (candidate) {
+                    draw(draft.map((z, i) => (i === edit ? candidate : z)));
+                    add(null);
+                  }
+                }}
+              >
+                Finish polygon
+              </button>
+              {points.length >= 3 && !candidate && (
+                <small>Use a larger shape without crossing edges.</small>
+              )}
+            </>
+          ) : (
+            <span>Drag to draw</span>
+          )}
           <button
             onClick={() => {
+              add(null);
               const suggested = discover(
                 rows.filter((r) => r.t <= time),
                 draft[1],
@@ -286,15 +341,28 @@ export function Feed({
             Suggest queue
           </button>
           {["Queue", "Service"].map((s, i) => (
-            <button key={s} aria-pressed={edit === i} onClick={() => choose(i)}>
+            <button
+              key={s}
+              aria-pressed={edit === i}
+              onClick={() => {
+                choose(i);
+                add(null);
+              }}
+            >
               {s}
             </button>
           ))}
-          <button title="Restore defaults" onClick={() => draw(defaults)}>
+          <button
+            title="Restore defaults"
+            onClick={() => {
+              draw(defaults);
+              add(null);
+            }}
+          >
             <RotateCcw />
           </button>
           <button
-            disabled={invalid}
+            disabled={invalid || !!points}
             className="primary"
             onClick={() => {
               save(draft);
@@ -319,6 +387,10 @@ export function Feed({
           }}
           onPointerDown={(e) => {
             if (edit >= 0) {
+              if (points) {
+                if (points.length < 24) add([...points, point(e) as Point]);
+                return;
+              }
               e.currentTarget.setPointerCapture(e.pointerId);
               start.current = point(e);
             }
@@ -344,17 +416,46 @@ export function Feed({
           onPointerCancel={() => (start.current = null)}
         >
           <video ref={video} {...props} muted playsInline loop={replay} />
-          {current.map((z, i) => (
-            <div
-              className="zone"
-              key={i}
-              style={{
-                ...style(z),
-                color: colors[i],
-                background: colors[i] + "18",
-              }}
-            />
-          ))}
+          <svg
+            viewBox="0 0 1000 1000"
+            preserveAspectRatio="none"
+            style={{ width: "100%", height: "100%", inset: 0 }}
+          >
+            {current.map((z, i) =>
+              points && i === edit ? null : (
+                <polygon
+                  key={i}
+                  points={coords(vertices(z))}
+                  stroke={colors[i]}
+                  fill={colors[i] + "18"}
+                  strokeWidth="2"
+                  strokeDasharray="6 4"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ),
+            )}
+            {points && (
+              <>
+                <polyline
+                  points={coords(points)}
+                  stroke={colors[edit]}
+                  fill={colors[edit] + "22"}
+                  strokeWidth="4"
+                />
+                {points.map(([x, y], i) => (
+                  <circle
+                    key={i}
+                    cx={1000 * x}
+                    cy={1000 * y}
+                    r="9"
+                    fill="white"
+                    stroke={colors[edit]}
+                    strokeWidth="4"
+                  />
+                ))}
+              </>
+            )}
+          </svg>
           {heat && <Heat rows={rows} time={time} />}
           {boxes &&
             edit < 0 &&

@@ -6,3 +6,5 @@ The browser retains up to 1,500 detection samples per local input and releases t
 
 For a hosted worker require TLS, authentication, per-site authorisation, origin restrictions, rate and resource limits, sandboxed decoding, redaction and retention controls. Report concerns privately to the repository owner, without including personal footage or secrets.
 Analytics stores aggregate counts, media times, wait and service durations, source category and save time in .local/history.sqlite3 only when requested. Snapshots persist until deleted. SQLite is unencrypted. Treat this file, its journals and exported CSVs as private. Deletion removes the database record without guaranteeing physical erasure.
+
+The only LAN exception is the opt-in pairing listener described in docs/PHONE.md. The main worker must stay loopback-only. Never share a pairing QR, private key or .local folder. No public signalling or TURN service is used. Changing sources closes the peer connection.

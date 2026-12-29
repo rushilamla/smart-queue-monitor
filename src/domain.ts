@@ -1,5 +1,6 @@
 export type Box = [number, number, number, number, number];
-export type Zone = [number, number, number, number];
+import { contains, type Zone } from "./geometry";
+export type { Zone } from "./geometry";
 export type Frame = { t: number; boxes: Box[] };
 export const defaults: Zone[] = [
   [0.79, 0.48, 0.21, 0.52],
@@ -76,10 +77,7 @@ export function tracker(zones: Zone[]) {
       if (prev) unused.delete(prev);
       const footX = box[0] + box[2] / 2,
         footY = box[1] + box[3];
-      const zone = zones.findIndex(
-        ([x, y, w, h]) =>
-          footX >= x && footX <= x + w && footY >= y && footY <= y + h,
-      );
+      const zone = zones.findIndex((z) => contains(z, footX, footY));
       const same = prev?.zone === zone;
       const track = {
         id: prev?.id ?? next++,
@@ -143,14 +141,20 @@ export function simulate(
   seed = 42,
   rush = false,
   separate = false,
+  patience = Infinity,
 ) {
   const lanes = Array.from({ length: n }, () => [] as number[]);
   // FIFO service. Paired runs consume exactly two draws for each customer.
   const random = () =>
     ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) + 0.5) / 4294967296;
   const free = Array(n).fill(0) as number[];
-  const people: { enter: number; start: number; end: number; lane: number }[] =
-    [];
+  const people: {
+    enter: number;
+    start: number;
+    end: number;
+    lane: number;
+    left: boolean;
+  }[] = [];
   for (let s = 0; s < 3600;) {
     // Poisson arrivals in each minute. Rate doubles in minutes 20–29 during a surge.
     const limit = s + 60;
@@ -161,15 +165,21 @@ export function simulate(
           while (lane.length && lane[0] <= s) lane.shift();
       const sizes = separate ? lanes.map((q) => q.length) : free;
       const lane = sizes.indexOf(Math.min(...sizes)),
-        start = Math.max(s, free[lane]);
-      const end = start + duration * (0.5 + random());
-      if (separate) lanes[lane].push(end);
-      free[lane] = end;
-      people.push({ enter: s, start, end, lane });
+        scheduled = Math.max(s, free[lane]),
+        left = scheduled > s + patience,
+        start = left ? s + patience : scheduled;
+      const serviceTime = duration * (0.5 + random());
+      const end = left ? start : start + serviceTime;
+      if (separate) {
+        lanes[lane].push(end);
+        if (left) lanes[lane].sort((a, b) => a - b);
+      }
+      if (!left) free[lane] = end;
+      people.push({ enter: s, start, end, lane, left });
     }
     s = limit;
   }
-  const waits = people.map((p) => p.start - p.enter);
+  const waits = people.filter((p) => !p.left).map((p) => p.start - p.enter);
   const series = Array.from(
     { length: 61 },
     (_, i) =>
@@ -178,8 +188,11 @@ export function simulate(
   return {
     people,
     avg: mean(waits),
-    p95: percentile(waits, 0.95),
+    p95: percentile(
+      people.map((p) => (p.left ? Infinity : p.start - p.enter)),
+      0.95,
+    ),
     series,
-    done: people.filter((p) => p.end <= 3600).length,
+    done: people.filter((p) => !p.left && p.end <= 3600).length,
   };
 }

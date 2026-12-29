@@ -1,3 +1,7 @@
+import { Calibration } from "./Calibration";
+import { Twin } from "./Twin";
+import { Pair } from "./Pair";
+import { Smartphone } from "lucide-react";
 import { staffing } from "./staffing";
 import { benchmark } from "./benchmark";
 import { Secondary } from "./Secondary";
@@ -48,6 +52,7 @@ const seconds = (n: number) =>
 function App() {
   const [source, setSource] = useState(demo),
     [tab, go] = useState(0),
+    [pairing, pair] = useState(false),
     [key, refresh] = useState(0);
   const modal = useRef<HTMLDialogElement>(null),
     file = useRef<HTMLInputElement>(null);
@@ -119,6 +124,12 @@ function App() {
             </button>
           )}
         </div>
+        {source.kind === "Phone" && (
+          <div className="bar">
+            <span>Phone session</span>
+            <button onClick={() => change(demo)}>Disconnect phone</button>
+          </div>
+        )}
         <Workspace key={key} {...{ source, tab, go }} />
         <footer>
           QueueIQ &nbsp; / &nbsp; Local edition{" "}
@@ -127,50 +138,64 @@ function App() {
           </button>
         </footer>
       </main>
-      <dialog ref={modal}>
+      <dialog ref={modal} onClose={() => pair(false)}>
         <div className="bar">
           <h2>Choose a source</h2>
           <button aria-label="Close" onClick={() => modal.current?.close()}>
             <X />
           </button>
         </div>
-        <button className="choice" onClick={() => change(demo)}>
-          <MonitorPlay />
-          <span>
-            Clinic reception
-            <small>Replay saved YOLO detections · 25 seconds</small>
-          </span>
-        </button>
-        <button className="choice" onClick={() => file.current?.click()}>
-          <Upload />
-          <span>
-            Upload video<small>Process a local video on this computer</small>
-          </span>
-        </button>
-        <input
-          hidden
-          ref={file}
-          type="file"
-          accept="video/*"
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) change({ name: f.name, kind: "Upload", file: f });
-            e.target.value = "";
-          }}
-        />
-        <button
-          className="choice"
-          onClick={() => change({ name: "Local webcam", kind: "Webcam" })}
-        >
-          <Camera />
-          <span>
-            Use webcam<small>Requires browser permission · No audio</small>
-          </span>
-        </button>
-        <p>
-          Use footage you have permission to process. Switching sources clears
-          the session. Choose replay to disconnect a camera.
-        </p>
+        {pairing ? (
+          <Pair connect={change} cancel={() => pair(false)} />
+        ) : (
+          <>
+            <button className="choice" onClick={() => change(demo)}>
+              <MonitorPlay />
+              <span>
+                Clinic reception
+                <small>Replay saved YOLO detections · 25 seconds</small>
+              </span>
+            </button>
+            <button className="choice" onClick={() => file.current?.click()}>
+              <Upload />
+              <span>
+                Upload video
+                <small>Process a local video on this computer</small>
+              </span>
+            </button>
+            <input
+              hidden
+              ref={file}
+              type="file"
+              accept="video/*"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) change({ name: f.name, kind: "Upload", file: f });
+                e.target.value = "";
+              }}
+            />
+            <button
+              className="choice"
+              onClick={() => change({ name: "Local webcam", kind: "Webcam" })}
+            >
+              <Camera />
+              <span>
+                Use webcam<small>Requires browser permission · No audio</small>
+              </span>
+            </button>
+            <button className="choice" onClick={() => pair(true)}>
+              <Smartphone />
+              <span>
+                Pair smartphone
+                <small>Open a temporary Wi-Fi link · 2 minutes</small>
+              </span>
+            </button>
+            <p>
+              Use footage you have permission to process. Switching sources
+              clears the session. Choose replay to disconnect a camera.
+            </p>
+          </>
+        )}
       </dialog>
     </>
   );
@@ -367,12 +392,15 @@ function Workspace({
       )}
       {tab === 2 && <Lab />}
       {tab === 3 && <Notes />}
-      {(source.kind === "Webcam" || second?.kind === "Webcam") && tab !== 0 && (
-        <div className="warning">
-          Camera session open ·{" "}
-          <button onClick={() => go(0)}>Return to monitor</button>
-        </div>
-      )}
+      {(source.kind === "Phone" ||
+        source.kind === "Webcam" ||
+        second?.kind === "Webcam") &&
+        tab !== 0 && (
+          <div className="warning">
+            Camera session open ·{" "}
+            <button onClick={() => go(0)}>Return to monitor</button>
+          </div>
+        )}
     </>
   );
 }
@@ -562,24 +590,30 @@ function Lab() {
     [budget, setBudget] = useState(1200),
     [rush, U] = useState(false),
     [minute, M] = useState(30),
+    [speed, pace] = useState(15),
+    [limit, setLimit] = useState(0),
     [playing, play] = useState(true);
+  const patience = limit ? limit * 60 : Infinity;
   useEffect(() => {
     if (playing) {
-      const id = setInterval(() => M((m) => (m + 1) % 61), 1000);
+      const id = setInterval(
+        () => M((m) => (m >= 60 ? 0 : Math.min(60, m + speed / 300))),
+        200,
+      );
       return () => clearInterval(id);
     }
-  }, [playing]);
+  }, [playing, speed]);
   const runs = useMemo(
     () =>
       Array.from({ length: 8 }, (_, i) =>
-        simulate(rate, service, i + 1, 42, rush),
+        simulate(rate, service, i + 1, 42, rush, false, patience),
       ),
-    [rate, service, rush],
+    [rate, service, rush, patience],
   );
   const a = runs[base - 1],
     b = useMemo(
-      () => simulate(rate, service, proposed, 42, rush, separate),
-      [rate, service, proposed, rush, separate],
+      () => simulate(rate, service, proposed, 42, rush, separate, patience),
+      [rate, service, proposed, rush, separate, patience],
     ),
     trials = useMemo(
       () =>
@@ -592,20 +626,21 @@ function Lab() {
               42 + j,
               rush,
               separate,
+              patience,
             );
             return { p95, series };
           }),
         ),
-      [rate, service, rush, separate],
+      [rate, service, rush, separate, patience],
     ),
     baselineTrials = useMemo(
       () =>
         separate
           ? Array.from({ length: 30 }, (_, i) =>
-              simulate(rate, service, base, 42 + i, rush),
+              simulate(rate, service, base, 42 + i, rush, false, patience),
             )
           : trials[base - 1],
-      [separate, rate, service, base, rush, trials],
+      [separate, rate, service, base, rush, trials, patience],
     ),
     plan = staffing(trials, cost, budget),
     target = plan.best?.counters,
@@ -648,6 +683,25 @@ function Lab() {
               />
             </label>
           ))}
+          <Calibration apply={S} />
+          <label>
+            Leave after{" "}
+            <select
+              aria-label="Customer patience"
+              value={limit}
+              onChange={(e) => setLimit(+e.target.value)}
+            >
+              {[0, 2, 5, 10, 15, 30].map((v) => (
+                <option value={v} key={v}>
+                  {v ? v + " minutes" : "No limit"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <small>
+            Average waits cover served visitors. Anyone who leaves counts as a
+            missed staffing target.
+          </small>
           <label>
             <input
               type="checkbox"
@@ -677,6 +731,8 @@ function Lab() {
               P(4);
               U(false);
               split(false);
+              setLimit(0);
+              pace(15);
               setCost(150);
               setBudget(1200);
               M(0);
@@ -707,64 +763,32 @@ function Lab() {
               type="range"
               aria-label="Minute"
               max={60}
+              step={1 / 60}
               value={minute}
               onChange={(e) => {
                 play(false);
                 M(+e.target.value);
               }}
             />{" "}
-            {minute}m
-          </div>
-          <div className="floor">
-            {Array.from({ length: proposed }, (_, i) => (
-              <div key={i}>
-                C{i + 1}
-                <i
-                  className={
-                    b.people.some(
-                      (p) =>
-                        p.lane === i &&
-                        p.start <= minute * 60 &&
-                        p.end > minute * 60,
-                    )
-                      ? "c1"
-                      : ""
-                  }
-                />
-              </div>
-            ))}
-          </div>
-          <p>Proposed queue · {b.series[minute]} waiting</p>
-          {separate ? (
-            <div className="lanes">
-              {Array.from({ length: proposed }, (_, lane) => {
-                const count = b.people.filter(
-                  (p) =>
-                    p.lane === lane &&
-                    p.enter <= minute * 60 &&
-                    p.start > minute * 60,
-                ).length;
-                return (
-                  <div key={lane}>
-                    <b>
-                      C{lane + 1} · {count}
-                    </b>
-                    <div className="dots">
-                      {Array.from({ length: count }, (_, j) => (
-                        <i key={j} className="blue" />
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="dots">
-              {Array.from({ length: b.series[minute] }, (_, i) => (
-                <i className="blue" key={i} />
+            {clock(minute * 60)}{" "}
+            <select
+              aria-label="Simulation speed"
+              value={speed}
+              onChange={(e) => pace(+e.target.value)}
+            >
+              {[1, 5, 15, 30, 60].map((v) => (
+                <option value={v} key={v}>
+                  {v}×
+                </option>
               ))}
-            </div>
-          )}
+            </select>
+          </div>
+          <Twin
+            people={b.people}
+            n={proposed}
+            separate={separate}
+            t={minute * 60}
+          />
           <div className="tip">
             <div>
               <b>₹{chosen.spend} / hour</b> ·{" "}
@@ -850,8 +874,8 @@ function Lab() {
         goal in {trials[proposed - 1].filter((n) => n.p95 <= 300).length} of 30
         trials (seeds 42–71). The baseline always uses a shared line. Both plans
         use the same random arrivals and uniformly distributed service times.
-        Waits include everyone arriving within the hour, even if served later.
-        This is not a forecast from the video.
+        Mean waits include customers arriving within the hour who receive
+        service, even if served later. This is not a forecast from the video.
       </p>
     </>
   );

@@ -12,3 +12,7 @@ Under Analytics, save the current snapshot and refresh. Reopen it under Local hi
 Try Edit zones → Suggest queue after at least two seconds of playback. The candidate must contain at least three aligned, near-stationary tracks and avoid service. A seated group can produce a false suggestion. Only Apply changes the zone. Add second video or Add webcam for a comparison. Feed 2 has independent controls and counts. History and top metrics belong to feed 1. Disconnect feed 2 before leaving the monitor if you no longer need the camera.
 
 In Simulation lab choose separate lines, increase the staffing cost and reduce the budget. Compare the best affordable plan with the cheapest one meeting the target. Costs are editable examples in rupees.
+
+Choose Edit zones, select Queue or Service, then Polygon. Tap 3–24 corners, Undo as needed, Finish polygon and Apply. Keep the two shapes apart. Use Change source → Pair smartphone for the [phone setup](PHONE.md).
+
+In Simulation lab play at 1–60×, scrub the timeline, toggle separate lines and adjust patience. Service bars show progress. Leaving before service counts as a target miss and consumes no service slot. Mean wait includes only visitors eventually served. Load observed service time imports a rounded mean from a saved session with at least five service exits and a mean within 30–300 seconds. Arrivals and patience remain assumptions.

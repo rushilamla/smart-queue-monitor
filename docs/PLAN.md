@@ -24,3 +24,5 @@ M2 tracking iteration — horizontal motion and weak-score recovery implemented.
 M3/M4 local slice — opt-in SQLite snapshots, review/export/delete UI and chronological wait regression with a historical mean baseline. The clinic clip cannot validate the estimator. M5 now includes four queue projection horizons with percentile ranges. Remote storage, access controls, independent predictive validation and observed demand forecasting remain open.
 
 M2/M3/M5 update — experimental line suggestions, two-axis motion matching, two concurrent inputs and budget-constrained shared vs separate queue simulations implemented. Open items include labelled real-queue validation, polygon editing, RTSP, QR pairing and facility calibration.
+
+M2/M3/M5 update — concave polygon zones for each feed, temporary QR/WebRTC pairing and an animated service twin with abandonment are implemented locally. Browser verification used two simulated clients. Physical phone trust and LAN reachability remain unverified. Calibration imports one measured service mean, while demand remains synthetic. A real facility pilot and independent performance validation remain open.

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>QueueIQ Camera</title>
+    <style>
+      body {
+        font: 16px system-ui;
+        margin: 0;
+        background: #101e39;
+        color: white;
+      }
+      main {
+        max-width: 520px;
+        padding: 28px;
+        margin: auto;
+      }
+      h1 {
+        font-size: 26px;
+      }
+      b {
+        color: #51e0c6;
+      }
+      p {
+        color: #bfd1ec;
+        line-height: 1.55;
+      }
+      video {
+        display: block;
+        width: 100%;
+        max-height: 54vh;
+        background: #081122;
+        border-radius: 18px;
+      }
+      button {
+        width: 100%;
+        padding: 16px;
+        margin: 14px 0;
+        font: inherit;
+        border-radius: 12px;
+        border: 0;
+        background: #3667ed;
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.45;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Queue<b>IQ</b> · Phone camera</h1>
+      <p id="status" role="status">
+        Only continue if you started this session. Your camera will send video
+        directly to the paired computer. No audio.
+      </p>
+      <video muted autoplay playsinline></video
+      ><button id="start">Start camera</button
+      ><button id="end" hidden>Stop sharing</button>
+    </main>
+    <script>
+      const token = location.hash.slice(1),
+        statusText = document.querySelector("#status"),
+        start = document.querySelector("#start"),
+        end = document.querySelector("#end"),
+        v = document.querySelector("video");
+      history.replaceState(null, "", "/");
+      let pc,
+        stream,
+        stopped = false,
+        timer;
+      function stop(msg) {
+        stopped = true;
+        clearTimeout(timer);
+        stream?.getTracks().forEach((t) => t.stop());
+        pc?.close();
+        v.srcObject = null;
+        end.hidden = true;
+        start.hidden = true;
+        statusText.textContent = msg;
+      }
+      end.onclick = () =>
+        stop("Sharing stopped. Scan a new code to reconnect.");
+      onpagehide = () => stop("Camera stopped.");
+      async function request(path, opts = {}) {
+        const r = await fetch(path, {
+          ...opts,
+          headers: { Authorization: "Bearer " + token },
+          cache: "no-store",
+        });
+        if (!r.ok) throw Error("Code expired or already used.");
+        return r.json();
+      }
+      start.onclick = async () => {
+        start.disabled = true;
+        end.hidden = false;
+        try {
+          const offer = await request("/offer");
+          if (stopped) return;
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 960 },
+              frameRate: { ideal: 15 },
+            },
+          });
+          if (stopped) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
+          v.srcObject = stream;
+          start.hidden = true;
+          statusText.textContent = "Connecting…";
+          pc = new RTCPeerConnection({ iceServers: [] });
+          timer = setTimeout(() => stop("Connection timed out."), 25000);
+          pc.onconnectionstatechange = () => {
+            if (stopped) return;
+            if (pc.connectionState === "connected") {
+              clearTimeout(timer);
+              statusText.textContent = "Sharing video · Keep this tab open";
+            }
+            if (
+              ["failed", "closed", "disconnected"].includes(pc.connectionState)
+            )
+              stop("Disconnected. Camera stopped.");
+          };
+          await pc.setRemoteDescription({ type: "offer", sdp: offer.sdp });
+          pc.addTrack(stream.getVideoTracks()[0], stream);
+          await pc.setLocalDescription(await pc.createAnswer());
+          for (let i = 0; i < 50 && pc.iceGatheringState !== "complete"; i++)
+            await new Promise((r) => setTimeout(r, 100));
+          if (!stopped)
+            await request("/answer", {
+              method: "POST",
+              body: pc.localDescription.sdp,
+            });
+        } catch {
+          stop(
+            "Unable to connect. Check camera permission, trusted HTTPS and Wi-Fi, then request a new code.",
+          );
+        }
+      };
+    </script>
+  </body>
+</html>
