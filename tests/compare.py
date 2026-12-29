@@ -28,7 +28,26 @@ def run(model, name, frames):
     return result
 
 
+from deep_sort_realtime.deep_sort.tracker import Tracker
+from deep_sort_realtime.deep_sort.detection import Detection
+from deep_sort_realtime.deep_sort.nn_matching import NearestNeighborDistanceMetric
+
+
+def deep_sort(scene):
+    # The benchmark supplies boxes only. Constant descriptors carry no identity.
+    tracker = Tracker(NearestNeighborDistanceMetric("cosine", 0.2), max_age=5, n_init=3)
+    result = []
+    for frame in scene:
+        tracker.predict()
+        tracker.update([Detection(np.array(box[:4])*1000, box[4], [1., 0.], others=i)
+                        for i, box in enumerate(frame["boxes"])])
+        result.append([[int(t.others), int(t.track_id)] for t in tracker.tracks
+                       if t.is_confirmed() and t.time_since_update == 0])
+    return result
+
+
 scenes = json.loads(Path(".local/scenes.json").read_text())
 results = {name: [run(cls, name, scene) for scene in scenes]
            for name, cls in [("bytetrack", BYTETracker), ("botsort", BOTSORT)]}
+results["deepsort"] = [deep_sort(scene) for scene in scenes]
 Path(".local/reference.json").write_text(json.dumps(results))

@@ -9,6 +9,7 @@ const admin = createClient(url, process.env.QUEUEIQ_TEST_SECRET, options);
 const pub = process.env.QUEUEIQ_PUBLIC_KEY;
 delete process.env.QUEUEIQ_TEST_SECRET;
 const users = [];
+let receiver;
 const app = process.argv[2]
   ? null
   : await preview({
@@ -86,6 +87,8 @@ try {
   const join = await p.getByLabel("Visitor link").inputValue();
   assert.ok(join.includes("#join/"));
   await p.locator(".shareDesk svg").first().waitFor();
+  await p.getByLabel("On-site camera").selectOption(config.CAMERA);
+  const code = await p.getByText("Check-in link").getAttribute("href");
   const q = join.split("/").at(-1);
   const other = createClient(url, pub, options);
   const login = await other.auth.signInWithPassword({
@@ -108,7 +111,16 @@ try {
   );
   console.log("Verified hosted counts, realtime delivery and viewer isolation");
   assert.ok((await other.rpc("queueiq_line", { op: "pause", q })).error);
-  const a = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  if (process.env.QUEUEIQ_PUSH_TEST)
+    receiver = await chromium.launchPersistentContext("", {
+      channel: "chrome",
+      permissions: ["notifications"],
+      ignoreDefaultArgs: ["--disable-background-networking"],
+      viewport: { width: 375, height: 812 },
+    });
+  const a = receiver
+    ? await receiver.newPage()
+    : await browser.newPage({ viewport: { width: 375, height: 812 } });
   const b = await browser.newPage();
   for (const v of [a, b]) {
     v.setDefaultTimeout(14000);
@@ -116,16 +128,51 @@ try {
     await v.getByText("Join queue", { exact: true }).click();
   }
   await b.getByText(/1 ahead in line/).waitFor();
+  await a.goto(code);
+  await a.getByText(/Checked in · Leave/).waitFor();
+  await p.getByText(/1 checked in/).waitFor();
   await a.reload({ waitUntil: "domcontentloaded" });
   await a.locator(".ticketBanner strong").getByText("A001").waitFor();
   assert.ok(
     await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
+  let delivered;
+  if (receiver) {
+    await a.getByText("Enable Web Push", { exact: true }).click();
+    await a
+      .getByText("Disable push", { exact: true })
+      .waitFor({ timeout: 90000 });
+    const worker = receiver.serviceWorkers()[0];
+    await worker.evaluate(() => {
+      self.addEventListener("push", (e) => {
+        self.receivedTicket = e.data.json().ticket;
+      });
+    });
+    await receiver.newPage();
+    await a.close();
+    delivered = async () => {
+      for (let i = 0; i < 30; i++) {
+        if (await worker.evaluate(() => self.receivedTicket === 1)) return true;
+        await p.waitForTimeout(500);
+      }
+      return false;
+    };
+  }
   await click("Refresh");
+  const sentPush = p.waitForResponse(
+    (r) =>
+      r.url().endsWith("/queueiq-notify") && r.request().method() === "POST",
+  );
   await click("Call next A001");
-  await a.getByText(/Your turn/).waitFor();
+  assert.equal((await sentPush).status(), receiver ? 200 : 204);
+  if (receiver) {
+    assert.ok(await delivered(), "Push event not received");
+    console.log("Real provider delivered ticket with tab closed");
+  }
+  console.log("Check-in and authorised dispatch passed");
+  if (!receiver) await a.getByText(/Your turn/).waitFor();
   await click("Complete service");
-  await a.getByText("Service complete").waitFor();
+  if (!receiver) await a.getByText("Service complete").waitFor();
   b.once("dialog", (d) => d.accept());
   await b.getByText("Cancel ticket").click();
   await b.getByText("Ticket cancelled").waitFor();
@@ -139,6 +186,7 @@ try {
     "Staff, QR link, cross-owner denial, anonymous tickets, reload, position, call, service, cancellation and cleanup passed",
   );
 } finally {
+  await receiver?.close();
   await browser.close();
   app?.httpServer.close();
   for (const u of users) {

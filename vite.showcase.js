@@ -37,6 +37,13 @@ export default {
           "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
           dir + "/assets/ort-wasm-simd-threaded.mjs",
         );
+        for (const extension of ["wasm", "mjs"]) {
+          const gpu = "ort-wasm-simd-threaded.jsep." + extension;
+          await copyFile(
+            "node_modules/onnxruntime-web/dist/" + gpu,
+            dir + (extension === "mjs" ? "/assets/" : "/") + gpu,
+          );
+        }
         const file = "ort-wasm-simd-threaded.wasm";
         await copyFile(
           "node_modules/onnxruntime-web/dist/" + file,

@@ -44,6 +44,7 @@ export const visionResults = {
   },
   tracking: {
     bytetrack: { supplied: 3055, matched: 2911, switches: 61 },
+    deepsort: { supplied: 3055, matched: 2838, switches: 324 },
     botsort: { supplied: 3055, matched: 2911, switches: 61 },
     previous: { supplied: 3055, matched: 2510, switches: 44 },
     current: { supplied: 3055, matched: 3021, switches: 20 },

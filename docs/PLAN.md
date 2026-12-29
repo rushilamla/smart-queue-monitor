@@ -53,4 +53,8 @@ M5/M6 · Hourly-history calibration, last-counter break, shortest estimated desk
 
 M7 · Published the interactive tour with a silent generated walkthrough and service-time presets. Added screenshots, case study, private edge instructions, rollback guidance and a health workflow. The GitHub schedule requires the workflow on the default branch. Test results are in EVALUATION.md.
 
-Remaining research and pilot work includes independently labelled real queues, camera installation, consent and retention approval, physical phone and network validation, measurement of costs under load and a signed-off field case study. DeepSORT, WebGPU, managed TURN and closed-browser push are not deployed. Redis remains conditional on load profiling. Additional venue recordings require rights-cleared media.
+Remaining research and pilot work includes independently labelled real queues, camera installation, consent and retention approval, physical phone and network validation, measurement of costs under load and a signed-off field case study. Managed TURN remains outside the deployment. Redis remains conditional on load profiling. Additional venue recordings require rights-cleared media.
+
+## Camera wall and arrival release
+
+Four local inference tiles, optional WebGPU, independently labelled pedestrian reassociation tests, a box-only DeepSORT baseline, two attributed Wikimedia videos, a field-observation CSV evaluator, time-limited QR arrival reconciliation and closed-tab Web Push are live. The wall ran three video files and one simulated camera concurrently. Verified both external clips and WebGPU mode in Chrome. On the production site, two temporary accounts exercised permissions, QR check-in, ticket service and cancellation. A fresh browser profile received an actual provider push after the ticket page closed. Test accounts were removed. There is no consented physical-site partner or independent queue observation log. Field validation remains open.

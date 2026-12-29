@@ -1,0 +1,76 @@
+.streams {
+  background: #102142;
+  border-radius: 16px;
+  padding: 16px;
+  overflow: auto;
+}
+.streams:fullscreen {
+  border-radius: 0;
+}
+.streams > .bar {
+  color: #fff;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.streams > .bar button:hover {
+  color: #132442;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.tiles .bar {
+  flex-wrap: wrap;
+}
+.tiles article {
+  min-width: 0;
+  background: white;
+  padding: 12px;
+  border-radius: 12px;
+}
+.tiles select,
+.tiles input {
+  max-width: 100%;
+  min-width: 0;
+}
+.tiles input {
+  margin: 12px auto;
+}
+.tiles .feed {
+  min-height: 290px;
+}
+.tiles .screen {
+  min-height: 220px;
+}
+.tiles .scene {
+  max-width: 100%;
+}
+.tiles article p {
+  line-height: 1.5;
+  margin: 8px 0;
+}
+.tiles .tileSelect {
+  padding: 20px;
+  min-height: 160px;
+}
+.tiles .tools {
+  gap: 0;
+}
+.tiles .tools button {
+  padding: 6px;
+}
+.tiles .bar h3 {
+  max-width: 95%;
+}
+@media (max-width: 860px) {
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .streams {
+    padding: 8px;
+  }
+  .tiles article {
+    padding: 6px;
+  }
+}

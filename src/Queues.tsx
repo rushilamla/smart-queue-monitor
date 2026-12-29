@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { Presence } from "./Presence";
 import { QRCodeSVG } from "qrcode.react";
 import {
   Copy,
@@ -127,6 +128,12 @@ function Board({
         throw Error("Sign in with the queue owner account.");
       set(row);
       fail("");
+      if (op === "next")
+        void client.functions
+          .invoke("queueiq-notify", { body: { desk: id, ticket: expected } })
+          .then(({ error }) => {
+            if (error) say("Ticket called. Push delivery unavailable.");
+          });
     } catch (e) {
       if (seq === latest.current) fail(err(e));
     } finally {
@@ -237,6 +244,7 @@ function Board({
                     {s.accepting ? "Pause joining" : "Open joining"}
                   </button>
                 </div>
+                <Presence id={id} guest={null} />
                 <Reconcile key={s.waiting} waiting={s.waiting} />
                 <div className="tokenList">
                   {s.line?.map((n) => (
@@ -322,6 +330,9 @@ function Board({
                     Estimated wait<b>{minutes} min</b>
                   </div>
                 )}
+                {s.state === "waiting" && (
+                  <Presence id={id} guest={identity(id)} />
+                )}
                 {s.state === "waiting" && "Notification" in window && (
                   <button
                     onClick={async () => {
@@ -333,7 +344,7 @@ function Board({
                       else say("Notifications blocked. Keep this tab visible.");
                     }}
                   >
-                    {notify ? "Disable tab alerts" : "Notify when called"}
+                    {notify ? "Disable tab alerts" : "Enable open-tab alerts"}
                   </button>
                 )}
                 {s.state === "waiting" && (
@@ -480,7 +491,9 @@ export function Queues() {
     [error, fail] = useState(""),
     [busy, lock] = useState(false);
   const account = useAccount();
-  const join = location.hash.match(/^#join\/([a-f0-9-]{36})$/i)?.[1];
+  const join = location.hash.match(
+    /^#join\/([a-f0-9-]{36})(?:\/[a-f0-9-]{36})?$/i,
+  )?.[1];
   useEffect(() => {
     const { data } = client.auth.onAuthStateChange((_event, s) =>
       auth(s?.user.id),

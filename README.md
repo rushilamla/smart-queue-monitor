@@ -16,13 +16,13 @@ QueueIQ helps service teams decide when to open another counter. It tracks queue
 
 | Area | Capabilities |
 | --- | --- |
-| [Live AI](https://queueiq-rushil.vercel.app/#live) | Webcam and video uploads, browser-based YOLOX-Nano via ONNX Runtime Web, worker latency and frame-rate metrics, optional preview blur |
+| [Live AI](https://queueiq-rushil.vercel.app/#live) | Webcam and video uploads, [four-feed wall](https://queueiq-rushil.vercel.app/#wall), two Wikimedia pedestrian clips, browser-based YOLOX-Nano with optional WebGPU and WASM fallback, worker latency and frame-rate metrics, optional preview blur |
 | Tracking and measurement | Motion prediction, two-stage Hungarian assignment, short occlusion recovery, editable polygon zones, queue suggestions, four-point floor mapping and directional crossing counts |
 | Flow and congestion | Heatmaps, movement trails, per-track inspection, configurable alert thresholds and delays, acknowledgement, incident logs, CSV exports and possible walkaway detection |
 | [Forecasts](https://queueiq-rushil.vercel.app/#forecasts) | Local CSV training, 5/15/30/60-minute demand, individual waits, random forests, gradient boosting, time-based baselines, prediction ranges and backtests. Offline comparisons include XGBoost and LightGBM. |
 | [Simulation lab](https://queueiq-rushil.vercel.app/#lab) | Animated digital twin, historical calibration, shared or separate lines, demand surges, counter breaks, patience, walkouts, hourly budgets and staffing search over 30 paired trials |
 | [Operations centre](https://queueiq-rushil.vercel.app/#operations) | Multi-site camera registry, owner/operator/viewer roles, realtime count wall, stale-feed detection, threshold breaches, location filters and weekly CSV or printable PDF reports |
-| [Virtual queues](https://queueiq-rushil.vercel.app/#queues) | Practice desk, QR joining, digital tickets, estimated waits, staff calls, cancellation, opt-in open-tab alerts, shortest-wait recommendations and manual walk-in reconciliation |
+| [Virtual queues](https://queueiq-rushil.vercel.app/#queues) | Practice desk, QR joining, digital tickets, estimated waits, staff calls, cancellation, opt-in Web Push and tab alerts, shortest-wait recommendations and camera-linked reconciliation using rotating check-in codes |
 | Assistant and reports | On-device, read-only question matching with supporting metrics, guest saves, Supabase authentication, private cloud reports and linked comparisons across snapshots |
 | [Private deployment](docs/OPERATIONS.md) | Local YOLOv8n inference, two simultaneous inputs, [phone pairing over WebRTC](docs/PHONE.md), SQLite history and a Docker RTSP worker with revocable device keys, health checks and reconnect backoff |
 
@@ -40,7 +40,9 @@ QueueIQ helps service teams decide when to open another counter. It tracks queue
 | How accurate were the counts? | Mean absolute error was **1.08 people** for saved YOLOv8n detections and **1.15** for browser YOLOX-Nano. | 13 provisionally reviewed frames from one clinic clip |
 | Did forecasting improve on a recent-rate baseline? | One-hour mean absolute error was **9.57 vs 21.13 arrivals**. | 72 held-out intervals from generated demand |
 
-These results describe the test inputs. Real-world identity accuracy, staffing savings and reductions in customer wait times still require an independent field study. See the [evaluation protocol](docs/EVALUATION.md) and [case study](docs/CASE_STUDY.md).
+The [benchmarks page](https://queueiq-rushil.vercel.app/#benchmarks) also compares DeepSORT with neutral appearance descriptors, reports tracking against independent TUD pedestrian annotations and accepts timestamped CSV files for field validation.
+
+These results describe the test inputs. Queue-specific identity accuracy, staffing savings and reductions in customer wait times still require an independent field study. See the [evaluation protocol](docs/EVALUATION.md) and [case study](docs/CASE_STUDY.md).
 
 ## Architecture and privacy
 

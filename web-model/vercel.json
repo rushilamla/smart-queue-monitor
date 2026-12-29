@@ -13,7 +13,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; media-src 'self' blob: https://raw.githubusercontent.com/rushilamla/smart-queue-monitor/ad286790ea2d0c9d06fd43e4653cdff266d03def/sample.mp4; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+          "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob:; media-src 'self' blob: https://upload.wikimedia.org https://raw.githubusercontent.com/rushilamla/smart-queue-monitor/ad286790ea2d0c9d06fd43e4653cdff266d03def/sample.mp4; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
         }
       ]
     }

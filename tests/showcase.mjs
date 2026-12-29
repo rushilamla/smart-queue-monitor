@@ -144,7 +144,14 @@ try {
   await p.locator("nav").getByText("Project notes").click();
   await p.reload();
   await click("Inspect frame comparison");
-  await p.getByText("BoT-SORT").waitFor();
+  await p.getByText("BoT-SORT", { exact: true }).waitFor();
+  await p.getByText("TUD-Campus · 71 frames").waitFor();
+  const template = p.waitForEvent("download");
+  await p.getByText("Download template", { exact: true }).click();
+  await p
+    .getByLabel("Pilot observations")
+    .setInputFiles(await (await template).path());
+  await p.getByText(/Imported observations/).waitFor();
   assert.equal(
     await p.locator(".notes table").first().locator("tbody tr").count(),
     13,

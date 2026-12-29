@@ -5,3 +5,7 @@ https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_n
 SHA256 c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d
 ONNX Runtime Web 1.22.0, Microsoft Corporation, MIT (ORT-LICENSE.txt).
 https://github.com/microsoft/onnxruntime
+
+Additional unmodified video streams, loaded from Wikimedia Commons on request
+People waiting to cross the street · Amada44 · https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm · https://creativecommons.org/licenses/by-sa/3.0/
+Shibuya Crossing, Tokyo, Japan (video) · Basile Morin · https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Tokyo,_Japan_(video).webm · https://creativecommons.org/licenses/by-sa/4.0/

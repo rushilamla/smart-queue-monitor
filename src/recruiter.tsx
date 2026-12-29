@@ -1,5 +1,6 @@
 import { Library, ReportButton } from "./Library";
 import { Tour } from "./Tour";
+import { PilotPanel } from "./PilotPanel";
 import { Vision } from "./Vision";
 import { Clinic, Validation } from "./Clinic";
 import { BrowserAI } from "./BrowserAI";
@@ -321,6 +322,7 @@ function Notes() {
   return (
     <section className="card panel notes">
       <Vision />
+      <PilotPanel />
       <Validation />
       {[
         [
@@ -369,7 +371,7 @@ export function Recruiter() {
                 ? 3
                 : location.hash === "#challenge"
                   ? 5
-                  : location.hash === "#live"
+                  : location.hash === "#live" || location.hash === "#wall"
                     ? 1
                     : 0;
   const [tab, select] = useState(route);
