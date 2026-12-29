@@ -1,3 +1,5 @@
+import { loadEnv } from "vite";
+const settings = loadEnv("showcase", process.cwd(), "VITE_");
 export default {
   publicDir: "web-model",
   worker: { format: "es" },
@@ -8,11 +10,11 @@ export default {
       async writeBundle({ dir }) {
         const { copyFile, readFile, writeFile } =
           await import("node:fs/promises");
-        const endpoint = process.env.VITE_SUPABASE_URL;
+        const endpoint = settings.VITE_SUPABASE_URL;
         if (endpoint) {
           if (
             !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(endpoint) ||
-            !process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.startsWith(
+            !settings.VITE_SUPABASE_PUBLISHABLE_KEY?.startsWith(
               "sb_publishable_",
             )
           )
