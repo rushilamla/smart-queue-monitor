@@ -523,7 +523,7 @@ export function Feed({
             </select>
           </>
         )}
-        {live && <span>Switch source to stop the camera</span>}
+        {live && <span>Use Stop or change source to end capture</span>}
       </div>
     </section>
   );

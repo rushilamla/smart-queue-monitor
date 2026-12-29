@@ -58,3 +58,62 @@ summary + .metrics {
     font-size: 12px;
   }
 }
+.aiOptions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 22px 0;
+}
+.aiOptions button {
+  padding: 44px 14px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #d9e2f1;
+  background: #f6f9ff;
+  gap: 12px;
+  border-radius: 14px;
+}
+.aiOptions button:hover {
+  border-color: #295de5;
+  background: #eef4ff;
+}
+.aiOptions svg {
+  width: 34px;
+  height: 34px;
+  color: #295de5;
+}
+.aiOptions b {
+  font-size: 18px;
+}
+.chooser p svg {
+  vertical-align: middle;
+  color: #00846e;
+}
+.chooser a {
+  color: #295de5;
+}
+.aiPanel b {
+  color: #132c50;
+}
+.aiPanel [role="status"] {
+  color: #295de5;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .aiOptions {
+    grid-template-columns: 1fr;
+  }
+  .aiOptions button {
+    padding: 24px 10px;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+  .heading .primary {
+    flex-shrink: 0;
+  }
+  nav button {
+    font-size: 10px;
+    padding-inline: 3px;
+  }
+}

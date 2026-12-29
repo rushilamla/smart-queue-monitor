@@ -1,3 +1,5 @@
+import { BrowserAI } from "./BrowserAI";
+import { Camera } from "lucide-react";
 import React, { useState, useMemo, useEffect } from "react";
 import {
   Users,
@@ -16,8 +18,8 @@ import { mean, tracker, type Box, type Sample } from "./domain";
 import { Analytics, Lab, Metrics, Chart } from "./main";
 import "./showcase.css";
 
-const tabs = ["Tracking demo", "Simulation lab", "Project notes"];
-const icons = [MonitorPlay, FlaskConical, Info];
+const tabs = ["Tracking demo", "Live AI", "Simulation lab", "Project notes"];
+const icons = [MonitorPlay, Camera, FlaskConical, Info];
 function makeRun(gap: number) {
   const step = tracker([
     [0.18, 0.56, 0.58, 0.22],
@@ -261,7 +263,7 @@ function Notes() {
       {[
         [
           "What you can try here",
-          "Change arrival rates, follow IDs and seek through a generated scene. Synthetic bounding boxes enter the same TypeScript tracking and zone logic used by the local application. The public site runs in your browser without camera access.",
+          "Change arrival rates, follow IDs and seek through a generated scene. Synthetic bounding boxes enter the same TypeScript tracking and zone logic used by the local application. Live AI uses YOLOX-Nano with ONNX Runtime Web and processes webcam or video pixels on this device. The tracking demo needs no permissions.",
         ],
         [
           "How the local application works",
@@ -273,7 +275,7 @@ function Notes() {
         ],
         [
           "Measured limitation · 1.08 people per frame",
-          "A local check of 13 visually reviewed frames from one reception clip produced a mean absolute count error of 1.08 people, with a signed bias of −1.08. Occlusion contributed to missed people. These provisional labels do not establish general accuracy or wait prediction performance.",
+          "The following result covers the local YOLOv8n model only. A local check of 13 visually reviewed frames from one reception clip produced a mean absolute count error of 1.08 people, with a signed bias of −1.08. Occlusion contributed to missed people. These provisional labels do not establish general accuracy or wait prediction performance.",
         ],
         [
           "Simulation assumptions",
@@ -289,8 +291,9 @@ function Notes() {
   );
 }
 export function Recruiter() {
-  const [tab, select] = useState(0);
+  const [tab, select] = useState(location.hash === "#live" ? 1 : 0);
   function go(i: number) {
+    history.replaceState(null, "", i === 1 ? "#live" : location.pathname);
     select(i);
     window.scrollTo(0, 0);
   }
@@ -335,35 +338,52 @@ export function Recruiter() {
               {
                 [
                   "SYNTHETIC TRACKING DEMO",
+                  "ON-DEVICE PERSON DETECTION",
                   "STAFFING SCENARIOS",
                   "BEHIND THE PROJECT",
                 ][tab]
               }
             </div>
             <h1>
-              {["Queue monitor", "Simulation lab", "How QueueIQ works"][tab]}
+              {
+                [
+                  "Queue monitor",
+                  "Live AI monitor",
+                  "Simulation lab",
+                  "How QueueIQ works",
+                ][tab]
+              }
             </h1>
             <p>
               {
                 [
                   "Change the arrival rate to see a line form. Follow each ID from entry to service.",
+                  "Analyse your own video or webcam with YOLOX-Nano in this browser.",
                   "Test how many counters can meet a five-minute wait target within budget.",
                   "Tracking, measurement and validation.",
                 ][tab]
               }
             </p>
           </div>
+          {tab === 0 && (
+            <button className="primary" onClick={() => go(1)}>
+              <Camera />
+              Try live AI
+            </button>
+          )}
         </div>
         {tab === 0 ? (
-          <Demo open={() => go(1)} />
+          <Demo open={() => go(2)} />
         ) : tab === 1 ? (
+          <BrowserAI />
+        ) : tab === 2 ? (
           <Lab />
         ) : (
           <Notes />
         )}
         <footer>
           QueueIQ · Interactive demo{" "}
-          <button onClick={() => go(2)}>
+          <button onClick={() => go(3)}>
             Project notes <ArrowRight />
           </button>
         </footer>

@@ -1,9 +1,22 @@
 export default {
-  publicDir: false,
+  publicDir: "web-model",
+  worker: { format: "es" },
   build: { outDir: ".local/queueiq-rushil", emptyOutDir: true },
   plugins: [
     {
       name: "public-title",
+      async writeBundle({ dir }) {
+        const { copyFile } = await import("node:fs/promises");
+        await copyFile(
+          "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+          dir + "/assets/ort-wasm-simd-threaded.mjs",
+        );
+        const file = "ort-wasm-simd-threaded.wasm";
+        await copyFile(
+          "node_modules/onnxruntime-web/dist/" + file,
+          dir + "/" + file,
+        );
+      },
       transformIndexHtml(html) {
         return html
           .replace(
@@ -12,7 +25,7 @@ export default {
           )
           .replace(
             "</head>",
-            '<meta name="description" content="Explore motion tracking, wait analytics and staffing simulations in QueueIQ. A project by Rushil."></head>',
+            '<link rel="icon" href="/icon.svg"><meta name="description" content="Try browser-based person detection, queue analytics and staffing simulations in QueueIQ. A project by Rushil."></head>',
           );
       },
     },

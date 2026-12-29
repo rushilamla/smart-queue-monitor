@@ -1,0 +1,7 @@
+QueueIQ browser detection assets
+YOLOX-Nano, Megvii-BaseDetection / YOLOX, Apache License 2.0 (YOLOX-LICENSE.txt).
+Original unmodified ONNX export, 0.1.1rc0
+https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_nano.onnx
+SHA256 c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d
+ONNX Runtime Web 1.22.0, Microsoft Corporation, MIT (ORT-LICENSE.txt).
+https://github.com/microsoft/onnxruntime

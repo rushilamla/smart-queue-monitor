@@ -1,6 +1,9 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
 import { preview } from "vite";
+execFileSync(process.env.PYTHON || "python", ["tests/camera_fixture.py"]);
 const remote = process.argv[2];
 const app = remote
   ? null
@@ -10,11 +13,25 @@ const app = remote
       preview: { host: "127.0.0.1", port: 8793, strictPort: true },
     });
 const url = remote || "http://127.0.0.1:8793";
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({
+  channel: "chrome",
+  args: [
+    "--use-fake-ui-for-media-stream",
+    "--use-fake-device-for-media-stream",
+    "--use-file-for-fake-video-capture=" + resolve(".local/camera.y4m"),
+  ],
+});
 try {
   const p = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (e) => {
+    if (e.type() === "error") console.log(e.text().slice(0, 220));
+  });
+  p.context().on("request", (r) => {
+    if (r.method() !== "GET" || r.postDataBuffer())
+      errors.push("Unexpected transfer " + r.method());
+  });
   p.on("request", (r) => {
     if (/\/api\/|sample.mp4|replay.json/.test(r.url())) errors.push(r.url());
   });
@@ -22,7 +39,37 @@ try {
   await p.goto(url);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Pause");
-  console.log(await p.locator(".metrics").first().innerText());
+  await click("Try live AI");
+  await p.locator("input[type=file]").setInputFiles("sample.mp4");
+  await p.waitForSelector(".box, .problem", { timeout: 60000 });
+  assert.equal(await p.locator(".problem").count(), 0);
+  console.log("Video detections", await p.locator(".box").count());
+  await click("Pause");
+  await click("Occupancy heatmap");
+  await p.locator("summary").click();
+  const exported = p.waitForEvent("download");
+  await click("Export CSV");
+  await exported;
+  await click("Stop");
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.getByText("Use webcam").click();
+  await p.waitForSelector(".box, .problem", { timeout: 60000 });
+  assert.equal(await p.locator(".problem").count(), 0);
+  console.log("Camera detections", await p.locator(".box").count());
+  await p.evaluate(
+    () =>
+      (window.testTrack = document
+        .querySelector("video")
+        .srcObject.getVideoTracks()[0]),
+  );
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await click("Stop");
+  await p.waitForFunction(() => window.testTrack.readyState === "ended");
+  await p.setViewportSize({ width: 1366, height: 900 });
+  await click("Tracking demo");
+  await click("Pause");
   await p.screenshot({ path: ".local/public.png" });
   await p.getByLabel("Arrival pattern").selectOption("5");
   await p.getByLabel("Scene time").press("End");
