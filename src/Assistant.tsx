@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Sparkles } from "lucide-react";
+import { MessageSquareText } from "lucide-react";
 import { answer, type Evidence } from "./operations";
 import "./ops.css";
 export function Assistant({
@@ -29,11 +29,11 @@ export function Assistant({
   return (
     <section className="card panel ops">
       <h3>
-        <Sparkles /> AI operations assistant
+        <MessageSquareText /> Operations assistant
       </h3>
       <p>
-        Ask about this {simulation ? "scenario" : "view"}. Questions stay on
-        this device. Answers use a snapshot taken when you ask.
+        Ask about this {simulation ? "plan" : "moment"}. Answers use the numbers
+        on screen.
       </p>
       <div>
         {prompts.map((q) => (

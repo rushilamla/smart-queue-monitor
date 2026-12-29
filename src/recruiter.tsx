@@ -1,3 +1,13 @@
+import {
+  Github,
+  ChevronRight,
+  BookOpen,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Film,
+  Waypoints,
+} from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Library, ReportButton } from "./Library";
 import { Tour } from "./Tour";
 import { PilotPanel } from "./PilotPanel";
@@ -354,7 +364,17 @@ function Notes() {
     </section>
   );
 }
+const groups = [
+  { name: "Monitor", ids: [0, 1, 7, 4] },
+  { name: "Plan", ids: [6, 2, 5] },
+  { name: "Explore", ids: [3, 8] },
+];
 export function Recruiter() {
+  const [compact, collapse] = useState(
+    () => localStorage.getItem("queueiq.compact") === "1",
+  );
+  const [expanded, expand] = useState(false);
+  const nav = React.useRef<HTMLElement>(null);
   const [real, show] = useState(location.hash !== "#animated");
   const route = () =>
     queueEnabled && /^#(join\/|queues)/.test(location.hash)
@@ -385,7 +405,19 @@ export function Recruiter() {
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
+  useEffect(() => {
+    if (!expanded && nav.current && window.innerWidth <= 960) {
+      const bar = nav.current;
+      const current = bar.querySelector('[aria-pressed="true"]');
+      if (current)
+        bar.scrollLeft +=
+          current.getBoundingClientRect().left -
+          bar.getBoundingClientRect().left -
+          12;
+    }
+  }, [tab, expanded]);
   function go(i: number) {
+    expand(false);
     history.replaceState(
       null,
       "",
@@ -414,155 +446,196 @@ export function Recruiter() {
   return (
     <>
       <Library>
-        <header>
-          <div className="wrap top">
-            <button className="logo" onClick={() => go(0)}>
-              <span>
-                <i />
-                <i />
-                <i />
-              </span>
-              Queue<b>IQ</b>
-            </button>
-            <nav>
-              {tabs.map((s, i) => {
-                if (!s) return null;
-                const Icon = icons[i];
-                return (
-                  <button
-                    key={s}
-                    aria-pressed={tab === i}
-                    onClick={() => go(i)}
-                  >
-                    <Icon />
-                    {s}
-                  </button>
-                );
-              })}
+        <div className={"studio" + (compact ? " compact" : "")} data-page={tab}>
+          <header className="rail">
+            <div className="brandbar">
+              <button
+                className="wordmark"
+                aria-label="QueueIQ"
+                onClick={() => go(0)}
+              >
+                <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <g stroke="currentColor" strokeWidth="4.7">
+                    <path d="M34 19a15 15 0 1 0-15 15" />
+                    <path d="M25 26a9 9 0 1 1 2-10" />
+                  </g>
+                  <path fill="#e6582d" d="M18 18h10l11 19H29Z" />
+                </svg>
+                <span>QueueIQ</span>
+              </button>
+              <button
+                className="railToggle"
+                aria-label={
+                  compact ? "Expand navigation" : "Collapse navigation"
+                }
+                onClick={() => {
+                  localStorage.setItem("queueiq.compact", compact ? "0" : "1");
+                  collapse(!compact);
+                }}
+              >
+                {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+              </button>
+              <div className="mobileReports">
+                <ReportButton />
+                <button
+                  aria-label="All sections"
+                  aria-expanded={expanded}
+                  onClick={() => expand(!expanded)}
+                >
+                  {expanded ? <X /> : <Menu />}
+                </button>
+              </div>
+            </div>
+            <nav aria-label="Workspace" ref={nav} data-open={expanded}>
+              {groups.map((group) => (
+                <div key={group.name}>
+                  <small>{group.name}</small>
+                  {group.ids.map((i) => {
+                    const name = i === 8 ? "Product tour" : tabs[i];
+                    if (!name) return null;
+                    const Icon = i === 8 ? BookOpen : icons[i];
+                    return (
+                      <button
+                        key={i}
+                        aria-label={name}
+                        title={name}
+                        aria-pressed={tab === i}
+                        onClick={() => go(i)}
+                      >
+                        <Icon />
+                        <span>{name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
-            <ReportButton />
             <a
-              className="author"
-              href="https://github.com/rushilamla"
+              className="repo"
+              href="https://github.com/rushilamla/smart-queue-monitor"
               target="_blank"
               rel="noopener noreferrer"
             >
-              @rushilamla <ArrowUpRight />
+              <Github />
+              <span>Source code</span>
+              <ArrowUpRight />
             </a>
-          </div>
-        </header>
-        <main className="wrap">
-          {tab === 8 ? (
-            <Tour go={go} />
-          ) : (
-            <>
-              <div className="heading">
-                <div>
-                  <div className="eyebrow">
-                    <i />
-                    {
-                      [
-                        real
-                          ? "RECORDED TRACKING DEMO"
-                          : "SYNTHETIC TRACKING DEMO",
-                        "ON-DEVICE PERSON DETECTION",
-                        "STAFFING SCENARIOS",
-                        "BEHIND THE PROJECT",
-                        "DIGITAL TICKETS",
-                        "OPTIMISATION CHALLENGE",
-                        "PREDICTIVE ML",
-                        "MULTI-SITE OPERATIONS",
-                      ][tab]
-                    }
-                  </div>
-                  <h1>
-                    {
-                      [
-                        "Queue monitor",
-                        "Live AI monitor",
-                        "Simulation lab",
-                        "How QueueIQ works",
-                        "Virtual queues",
-                        "Beat the AI",
-                        "Demand & wait forecasts",
-                        "Operations centre",
-                      ][tab]
-                    }
-                  </h1>
-                  <p>
-                    {
-                      [
-                        real
-                          ? "Watch a reception queue, inspect track IDs or try your own video."
-                          : "Change the arrival rate to see a line form. Follow each ID from entry to service.",
-                        "Analyse your own video or webcam with YOLOX-Nano in this browser.",
-                        "Test how many counters can meet a five-minute wait target within budget.",
-                        "Tracking, measurement and validation.",
-                        "Join from your phone or manage a line from the desk.",
-                        "Balance staffing costs and wait times against a simulation optimiser.",
-                        "Train and evaluate models in your browser using sample data or your own history.",
-                        "Monitor queue capacity across sites, compare performance and manage your team.",
-                      ][tab]
-                    }
-                  </p>
-                </div>
-                {tab === 0 && (
-                  <div className="bar">
-                    <button onClick={() => go(8)}>
-                      Product tour <ArrowRight />
-                    </button>
-                    <button className="primary" onClick={() => go(1)}>
-                      <Camera />
-                      Try live AI
-                    </button>
-                  </div>
-                )}
+          </header>
+          <div className="work">
+            <div className="utility">
+              <div>
+                {groups.find((g) => g.ids.includes(tab))?.name} <ChevronRight />{" "}
+                <b>{tabs[tab] ?? "Product tour"}</b>
               </div>
-              {tab === 0 ? (
+              <ReportButton />
+            </div>
+            <main>
+              {tab === 8 ? (
+                <Tour go={go} />
+              ) : (
                 <>
-                  <div className="compare">
-                    <button aria-pressed={real} onClick={() => show(true)}>
-                      Clinic video
-                    </button>
-                    <button aria-pressed={!real} onClick={() => show(false)}>
-                      Animated scene
-                    </button>
+                  <div className="heading">
+                    <div>
+                      <h1>
+                        {
+                          [
+                            "Queue monitor",
+                            "Live AI monitor",
+                            "Simulation lab",
+                            "How QueueIQ works",
+                            "Virtual queues",
+                            "Beat the AI",
+                            "Demand & wait forecasts",
+                            "Operations centre",
+                          ][tab]
+                        }
+                      </h1>
+                      {tab !== 0 && (
+                        <p>
+                          {
+                            [
+                              real
+                                ? "Watch a reception queue, inspect track IDs or try your own video."
+                                : "Change the arrival rate to see a line form. Follow each ID from entry to service.",
+                              "Analyse your own video or webcam with YOLOX-Nano in this browser.",
+                              "Test how many counters can meet a five-minute wait target within budget.",
+                              "Tracking, measurement and validation.",
+                              "Join from your phone or manage a line from the desk.",
+                              "Balance staffing costs and wait times against a simulation optimiser.",
+                              "Train and evaluate models in your browser using sample data or your own history.",
+                              "Monitor queue capacity across sites, compare performance and manage your team.",
+                            ][tab]
+                          }
+                        </p>
+                      )}
+                    </div>
+                    {tab === 0 && (
+                      <div className="bar">
+                        <div className="switcher">
+                          <button
+                            aria-pressed={real}
+                            onClick={() => show(true)}
+                          >
+                            <Film />
+                            Clinic video
+                          </button>
+                          <button
+                            aria-pressed={!real}
+                            onClick={() => show(false)}
+                          >
+                            <Waypoints />
+                            Animated scene
+                          </button>
+                        </div>
+                        <button className="primary" onClick={() => go(1)}>
+                          <Camera />
+                          Try live AI
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  {real ? (
-                    <Clinic open={() => go(2)} />
+                  {tab === 0 ? (
+                    <>
+                      {real ? (
+                        <Clinic open={() => go(2)} />
+                      ) : (
+                        <Demo open={() => go(2)} />
+                      )}
+                    </>
+                  ) : tab === 1 ? (
+                    <BrowserAI />
+                  ) : tab === 2 ? (
+                    <Lab />
+                  ) : tab === 7 ? (
+                    <React.Suspense fallback={<p>Connecting…</p>}>
+                      <Enterprise />
+                    </React.Suspense>
+                  ) : tab === 6 ? (
+                    <Forecast />
+                  ) : tab === 5 ? (
+                    <Challenge />
+                  ) : tab === 4 ? (
+                    <React.Suspense fallback={<p>Loading queues…</p>}>
+                      <Queues key={fragment} />
+                    </React.Suspense>
                   ) : (
-                    <Demo open={() => go(2)} />
+                    <Notes />
                   )}
                 </>
-              ) : tab === 1 ? (
-                <BrowserAI />
-              ) : tab === 2 ? (
-                <Lab />
-              ) : tab === 7 ? (
-                <React.Suspense fallback={<p>Connecting…</p>}>
-                  <Enterprise />
-                </React.Suspense>
-              ) : tab === 6 ? (
-                <Forecast />
-              ) : tab === 5 ? (
-                <Challenge />
-              ) : tab === 4 ? (
-                <React.Suspense fallback={<p>Loading queues…</p>}>
-                  <Queues key={fragment} />
-                </React.Suspense>
-              ) : (
-                <Notes />
               )}
-            </>
-          )}
-          <footer>
-            <button onClick={() => go(8)}>Product tour</button>
-            QueueIQ · Interactive demo{" "}
-            <button onClick={() => go(3)}>
-              Project notes <ArrowRight />
-            </button>
-          </footer>
-        </main>
+              <footer>
+                <span>QueueIQ</span>
+                <a
+                  href="https://github.com/rushilamla/smart-queue-monitor"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub <ArrowUpRight />
+                </a>
+              </footer>
+            </main>
+          </div>
+        </div>
       </Library>
     </>
   );

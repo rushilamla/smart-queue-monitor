@@ -48,6 +48,12 @@ try {
     { timeout: 25000 },
   );
   await click("Pause");
+  const row = p.locator(".trackRow").first();
+  await row.click();
+  assert.equal(await p.locator('.box[data-focus="true"]').count(), 1);
+  await row.click();
+  await click("Collapse navigation");
+  await click("Expand navigation");
   await p.locator(".flowmap circle").first().waitFor();
   await p.getByLabel("Trail duration").selectOption("5");
   await click("Open floor view");
@@ -83,6 +89,9 @@ try {
   await exported;
   await click("Stop");
   await p.setViewportSize({ width: 390, height: 844 });
+  await click("All sections");
+  assert.equal(await p.locator('nav[data-open="true"]').count(), 1);
+  await click("All sections");
   await p.getByText("Use webcam").click();
   await p.waitForSelector(".box, .problem", { timeout: 60000 });
   assert.equal(await p.locator(".problem").count(), 0);

@@ -18,6 +18,7 @@ import { Feed, type Input } from "./feed";
 import { at, defaults, tracker, type Zone, type Frame } from "./domain";
 import { Metrics, Analytics } from "./main";
 import "./wall.css";
+import { SourceArt } from "./SourceArt";
 import { size } from "./yolox";
 
 function Analysis({
@@ -461,26 +462,21 @@ export function BrowserAI() {
   if (source) return <Analysis source={source} stop={() => choose(null)} />;
   return (
     <section className="card panel chooser">
-      <h3>Choose a video source</h3>
-      <label>
-        <input
-          type="checkbox"
-          checked={gpu}
-          onChange={(e) => prefer(e.target.checked)}
-        />
-        Prefer WebGPU with WASM fallback
-      </label>
-      <button
-        onClick={() => {
-          show(true);
-          history.replaceState(null, "", "#wall");
-        }}
-      >
-        Open multi-camera wall
-      </button>
+      <div className="sourceTitle">
+        <h3>Choose a video source</h3>
+        <label>
+          <input
+            type="checkbox"
+            checked={gpu}
+            onChange={(e) => prefer(e.target.checked)}
+          />
+          Prefer WebGPU with WASM fallback
+        </label>
+      </div>
+
       <div className="aiOptions">
         <button onClick={() => file.current?.click()}>
-          <Upload />
+          <SourceArt type="video" />
           <b>Upload video</b>
           <small>Open a file on this device</small>
         </button>
@@ -495,16 +491,28 @@ export function BrowserAI() {
           }}
         />
         <button onClick={() => choose({ gpu, kind: "Webcam", name: "Webcam" })}>
-          <Camera />
+          <SourceArt type="camera" />
           <b>Use webcam</b>
-          <small>Camera permission required · No audio</small>
+          <small>No audio recorded</small>
+        </button>
+        <button
+          aria-label="Open multi-camera wall"
+          onClick={() => {
+            show(true);
+            history.replaceState(null, "", "#wall");
+          }}
+        >
+          <SourceArt type="wall" />
+          <b>Open multi-camera wall</b>
+          <small>Up to four separate feeds</small>
         </button>
       </div>
       <p>
         <ShieldCheck /> Your browser processes the frames locally. No footage is
         sent to a server. Use only video you have permission to analyse.
       </p>
-      <p>Real pedestrian scenes from Wikimedia Commons · external streams</p>
+      <h3 className="clipsTitle">Sample footage</h3>
+      <p>Stream a pedestrian scene from Wikimedia Commons.</p>
       <div>
         <button
           onClick={() =>

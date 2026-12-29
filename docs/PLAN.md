@@ -58,3 +58,7 @@ Remaining research and pilot work includes independently labelled real queues, c
 ## Camera wall and arrival release
 
 Four local inference tiles, optional WebGPU, independently labelled pedestrian reassociation tests, a box-only DeepSORT baseline, two attributed Wikimedia videos, a field-observation CSV evaluator, time-limited QR arrival reconciliation and closed-tab Web Push are live. The wall ran three video files and one simulated camera concurrently. Verified both external clips and WebGPU mode in Chrome. On the production site, two temporary accounts exercised permissions, QR check-in, ticket service and cancellation. A fresh browser profile received an actual provider push after the ticket page closed. Test accounts were removed. There is no consented physical-site partner or independent queue observation log. Field validation remains open.
+
+## Public interface redesign
+
+The public dashboard now groups monitoring, planning and exploration in a collapsible sidebar. On phones, a scrollable tab bar and full section menu share the same routes. The replay pairs selectable tracks with a timeline. The camera picker uses original illustrations, and camera summaries show a rolling day of hourly averages. The local operator console retains its separate layout.

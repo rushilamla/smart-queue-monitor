@@ -86,7 +86,7 @@ function Backtest({
       </p>
       <div className="plot">
         <div>
-          <b style={{ color: "#295de5" }}>Predicted</b> ·{" "}
+          <b style={{ color: "#b74a24" }}>Predicted</b> ·{" "}
           <b style={{ color: "#007962" }}>Actual</b> · Last {points.length}{" "}
           tests · 0–{Math.ceil(max)} {unit}
         </div>
@@ -100,7 +100,7 @@ function Backtest({
               key={k}
               points={line(k)}
               fill="none"
-              stroke={k === "actual" ? "#00846e" : "#295de5"}
+              stroke={k === "actual" ? "#00846e" : "#b74a24"}
               strokeWidth="2.5"
               strokeLinejoin="round"
             />

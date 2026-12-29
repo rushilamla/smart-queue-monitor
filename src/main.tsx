@@ -39,6 +39,8 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
+import "@fontsource-variable/newsreader";
+import "./studio.css";
 import {
   defaults,
   simulate,
@@ -444,6 +446,7 @@ export function Chart({
   other?: number[];
   marker?: number;
 }) {
+  const gradient = React.useId().replaceAll(":", "") + "fill";
   const max = Math.max(...data, ...(other ?? []), 1);
   const line = (d: number[]) =>
     d
@@ -459,9 +462,13 @@ export function Chart({
       <small>0</small>
       <svg viewBox="0 0 500 120" preserveAspectRatio="none">
         <defs>
-          <linearGradient id="fade" x2="0" y2="1">
-            <stop stopColor="#2870ff" stopOpacity=".21" />
-            <stop offset="1" stopColor="#2870ff" stopOpacity=".01" />
+          <linearGradient id={gradient} x2="0" y2="1">
+            <stop stopColor="var(--signal,#2870ff)" stopOpacity=".21" />
+            <stop
+              offset="1"
+              stopColor="var(--signal,#2870ff)"
+              stopOpacity=".01"
+            />
           </linearGradient>
         </defs>
         {[8, 63, 118].map((y) => (
@@ -476,12 +483,12 @@ export function Chart({
           <>
             <polygon
               points={"0,118 " + line(data) + " 500,118"}
-              fill="url(#fade)"
+              fill={"url(#" + gradient + ")"}
             />
             <polyline
               points={line(data)}
               fill="none"
-              stroke="#2962ee"
+              stroke="var(--signal,#2962ee)"
               strokeWidth="2.4"
               vectorEffect="non-scaling-stroke"
             />
@@ -497,7 +504,7 @@ export function Chart({
             {marker !== undefined && (
               <path
                 d={"M" + marker * 500 + " 0v120"}
-                stroke="#172b51"
+                stroke="var(--ink,#172b51)"
                 strokeWidth="2"
                 strokeDasharray="5 3"
               />
@@ -687,10 +694,7 @@ export function Lab() {
           [UserRoundCheck, "Served by close", b.done, "Proposed plan"],
         ]}
       />
-      <Assistant
-        simulation
-        read={() => ({ source: "Simulation", summary: scenario })}
-      />
+
       <div className="grid lab">
         <section className="card panel">
           <div className="bar">
@@ -894,6 +898,10 @@ export function Lab() {
           </div>
         </section>
       </div>
+      <Assistant
+        simulation
+        read={() => ({ source: "Simulation", summary: scenario })}
+      />
       <section className="card panel archive">
         <div className="bar">
           <h3>Queue projections</h3>

@@ -33,7 +33,7 @@ export const clock = (t: number) =>
   String(Math.floor(t / 60)).padStart(2, "0") +
   ":" +
   String(Math.floor(t % 60)).padStart(2, "0");
-export const colors = ["#ffbc49", "#34e1c2", "#a5c9ff"];
+export const colors = ["#ffba54", "#66e5c4", "#d5e4ff"];
 export function useSource(source: Input, zones: Zone[]) {
   const video = useRef<HTMLVideoElement>(null);
   const [time, tick] = useState(0),
@@ -207,11 +207,13 @@ export function useSource(source: Input, zones: Zone[]) {
 }
 
 export function Feed({
+  highlight,
   feed,
   source,
   zones,
   save,
 }: {
+  highlight?: number;
   feed: ReturnType<typeof useSource>;
   source: Input;
   zones: Zone[];
@@ -493,6 +495,9 @@ export function Feed({
             now.tracks.map((p) => (
               <div
                 className="box"
+                data-focus={
+                  highlight === undefined ? undefined : highlight === p.id
+                }
                 key={p.id}
                 style={{
                   ...style(p.box),
@@ -506,7 +511,7 @@ export function Feed({
             ))}
           <span className="tag">
             <i />
-            {replay ? "AI REPLAY" : live ? "CAMERA" : "UPLOAD"}
+            {replay ? "REPLAY" : live ? "CAMERA" : "VIDEO"}
           </span>
           {error && <div className="problem">{error}</div>}
         </div>

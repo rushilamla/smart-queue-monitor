@@ -219,6 +219,7 @@ export function Insights({
   }
   return (
     <>
+      {children}
       <section
         className={
           "card alertBar " +
@@ -274,7 +275,6 @@ export function Insights({
           </label>
         </div>
       </section>
-      {children}
       <Assistant
         key={source}
         read={() => ({

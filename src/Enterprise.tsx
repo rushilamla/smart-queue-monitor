@@ -287,7 +287,7 @@ function Wall({ team }: { team: string }) {
       <div className="bar">
         <h3>
           <Building2 />
-          {team ? status : "Demo wall"} · {b.role}
+          {team ? status + " · " + b.role : "Camera wall"}
         </h3>
         <select
           aria-label="Filter location"
@@ -344,6 +344,45 @@ function Wall({ team }: { team: string }) {
                 <h3>{c.label}</h3>
                 <strong>{ok ? c.waiting : "—"}</strong> waiting ·{" "}
                 {ok ? c.serving : "—"} in service
+                <div
+                  className="hourBars"
+                  role="img"
+                  aria-label="Average queue by hour, last 24 hours"
+                >
+                  {Array.from({ length: 24 }, (_, i) => {
+                    const t = Math.floor(now / 3600000) - 23 + i;
+                    const h = c.hours.find(
+                      ([date]) => Math.floor(Date.parse(date) / 3600000) === t,
+                    );
+                    const avg = h ? h[2] / h[1] : null;
+                    return (
+                      <i
+                        key={i}
+                        title={
+                          new Date(t * 3600000).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          }) +
+                          " · " +
+                          (avg === null
+                            ? "No samples"
+                            : avg.toFixed(1) + " waiting")
+                        }
+                        data-hit={avg !== null && avg >= c.capacity}
+                        style={{
+                          height:
+                            avg === null
+                              ? 1
+                              : Math.min(
+                                  100,
+                                  Math.max(5, (avg / c.capacity) * 75),
+                                ) + "%",
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+                <small>Hourly average · 24h</small>
                 <meter
                   min={0}
                   max={c.capacity}
