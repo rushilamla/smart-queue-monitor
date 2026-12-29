@@ -120,6 +120,13 @@ try {
       tab,
     );
   }
+  await click("Queues");
+  await click("Join practice queue");
+  for (let i = 0; i < 3; i++) await click("Finish & call next");
+  await p.getByText("Your turn · Go to the desk").waitFor();
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
   assert.deepEqual(errors, []);
   console.log("Verified", url);
 } finally {

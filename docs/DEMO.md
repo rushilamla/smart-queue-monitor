@@ -18,3 +18,7 @@ Choose Edit zones, select Queue or Service, then Polygon. Tap 3–24 corners, Un
 In Simulation lab play at 1–60×, scrub the timeline, toggle separate lines and adjust patience. Service bars show progress. Leaving before service counts as a target miss and consumes no service slot. Mean wait includes only visitors eventually served. Load observed service time imports a rounded mean from a saved session with at least five service exits and a mean within 30–300 seconds. Arrivals and patience remain assumptions.
 
 **Congestion and flow** — In Tracking demo choose Animated scene, Rush, two people and one second. Acknowledge an alert and download Incident CSV. Select one track on the movement map, vary trail duration and rewind to compare. The same controls work on clinic replay and Live AI. Live AI analyses at most the latest 1,500 samples. Alerts appear in the current page only.
+
+## Virtual queues
+
+Open [Queues](https://queueiq-rushil.vercel.app/#queues). Join the practice queue and advance the line three times. For a real desk, sign in, create a named queue, and share the visitor link or QR. Each desk calls one visitor at a time. Complete or skip that ticket before calling another. Pause joining and clear active tickets before deleting a queue. Visitors can cancel before being called. The site updates every five seconds while visible. Wait estimates use the configured service time, separate from camera measurements.

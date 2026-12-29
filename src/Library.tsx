@@ -46,6 +46,9 @@ export function SaveReport({
     </button>
   ) : null;
 }
+export function useAccount() {
+  return useContext(LibraryContext);
+}
 export function ReportButton() {
   const open = useContext(LibraryContext);
   return (

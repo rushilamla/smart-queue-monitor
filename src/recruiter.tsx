@@ -1,7 +1,8 @@
 import { Library, ReportButton } from "./Library";
 import { Clinic, Validation } from "./Clinic";
 import { BrowserAI } from "./BrowserAI";
-import { Camera } from "lucide-react";
+import "./queues.css";
+import { Ticket, Camera } from "lucide-react";
 import { Insights } from "./Insights";
 import React, { useState, useMemo, useEffect } from "react";
 import {
@@ -21,8 +22,18 @@ import { mean, tracker, type Box, type Sample } from "./domain";
 import { Analytics, Lab, Metrics, Chart } from "./main";
 import "./showcase.css";
 
-const tabs = ["Tracking demo", "Live AI", "Simulation lab", "Project notes"];
-const icons = [MonitorPlay, Camera, FlaskConical, Info];
+const queueEnabled = !!import.meta.env.VITE_SUPABASE_URL;
+const Queues = React.lazy(() =>
+  import("./Queues").then((m) => ({ default: m.Queues })),
+);
+const tabs = [
+  "Tracking demo",
+  "Live AI",
+  "Simulation lab",
+  "Project notes",
+  ...(queueEnabled ? ["Queues"] : []),
+];
+const icons = [MonitorPlay, Camera, FlaskConical, Info, Ticket];
 function makeRun(gap: number) {
   const step = tracker([
     [0.18, 0.56, 0.58, 0.22],
@@ -305,9 +316,29 @@ function Notes() {
 }
 export function Recruiter() {
   const [real, show] = useState(true);
-  const [tab, select] = useState(location.hash === "#live" ? 1 : 0);
+  const route = () =>
+    queueEnabled && /^#(join\/|queues)/.test(location.hash)
+      ? 4
+      : location.hash === "#live"
+        ? 1
+        : 0;
+  const [tab, select] = useState(route);
+  const [fragment, hash] = useState(location.hash);
+  useEffect(() => {
+    function change() {
+      hash(location.hash);
+      select(route());
+    }
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
   function go(i: number) {
-    history.replaceState(null, "", i === 1 ? "#live" : location.pathname);
+    history.replaceState(
+      null,
+      "",
+      i === 1 ? "#live" : i === 4 ? "#queues" : location.pathname,
+    );
+    hash(location.hash);
     select(i);
     window.scrollTo(0, 0);
   }
@@ -361,6 +392,7 @@ export function Recruiter() {
                     "ON-DEVICE PERSON DETECTION",
                     "STAFFING SCENARIOS",
                     "BEHIND THE PROJECT",
+                    "DIGITAL TICKETS",
                   ][tab]
                 }
               </div>
@@ -371,6 +403,7 @@ export function Recruiter() {
                     "Live AI monitor",
                     "Simulation lab",
                     "How QueueIQ works",
+                    "Virtual queues",
                   ][tab]
                 }
               </h1>
@@ -383,6 +416,7 @@ export function Recruiter() {
                     "Analyse your own video or webcam with YOLOX-Nano in this browser.",
                     "Test how many counters can meet a five-minute wait target within budget.",
                     "Tracking, measurement and validation.",
+                    "Join from your phone or manage a line from the desk.",
                   ][tab]
                 }
               </p>
@@ -414,6 +448,10 @@ export function Recruiter() {
             <BrowserAI />
           ) : tab === 2 ? (
             <Lab />
+          ) : tab === 4 ? (
+            <React.Suspense fallback={<p>Loading queues…</p>}>
+              <Queues key={fragment} />
+            </React.Suspense>
           ) : (
             <Notes />
           )}

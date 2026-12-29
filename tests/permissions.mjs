@@ -26,6 +26,12 @@ grant select,insert,delete on storage.objects to authenticated,anon;
       "utf8",
     ),
   );
+  await db.exec(
+    readFileSync(
+      "supabase/migrations/20261229200944_queueiq_virtual.sql",
+      "utf8",
+    ),
+  );
   async function as(id) {
     await db.exec(
       "set role authenticated; set request.jwt.claim.sub='" + id + "'",
@@ -34,6 +40,41 @@ grant select,insert,delete on storage.objects to authenticated,anon;
   const count = async (table) =>
     (await db.query("select * from " + table)).rows.length;
   await as(a);
+  let q = null;
+  const line = async (op, key = null, n = null) =>
+    (
+      await db.query("select public.queueiq_line($1,$2,$3,'Desk',3,$4) as r", [
+        op,
+        q,
+        key,
+        n,
+      ])
+    ).rows[0].r;
+  q = (await line("create")).id;
+  await db.exec("set role anon;set request.jwt.claim.sub=''");
+  assert.equal((await line("join", a)).number, 1);
+  assert.equal((await line("join", a)).waiting, 1);
+  assert.equal((await line("join", b)).ahead, 1);
+  assert.equal((await line("status", a)).line, null);
+  await assert.rejects(line("cancel", b, 1));
+  await assert.rejects(line("next", null, 1));
+  await as(b);
+  await assert.rejects(line("pause"));
+  await as(a);
+  await line("pause");
+  await assert.rejects(line("next", null, 2));
+  assert.equal((await line("next", null, 1)).current, 1);
+  await assert.rejects(line("delete"));
+  await line("done", null, 1);
+  await line("cancel", b, 2);
+  await assert.rejects(line("join", a));
+  await line("open");
+  assert.equal((await line("join", a)).number, 3);
+  await line("next", null, 3);
+  await line("skip", null, 3);
+  await line("pause");
+  await line("delete");
+  assert.equal((await line("list")).length, 0);
   await db.exec(
     "insert into queueiq_reports(title,source,summary) values('Demo','Clinic','{}');insert into storage.objects values('queueiq-reports','" +
       a +

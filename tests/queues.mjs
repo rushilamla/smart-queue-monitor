@@ -1,0 +1,101 @@
+import { createClient } from "@supabase/supabase-js";
+import { chromium } from "playwright";
+import { preview } from "vite";
+import { randomUUID } from "node:crypto";
+import assert from "node:assert/strict";
+const url = "https://iywxemakiyqqytkygbau.supabase.co";
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const admin = createClient(url, process.env.QUEUEIQ_TEST_SECRET, options);
+const pub = process.env.QUEUEIQ_PUBLIC_KEY;
+delete process.env.QUEUEIQ_TEST_SECRET;
+const users = [];
+const app = process.argv[2]
+  ? null
+  : await preview({
+      configFile: "vite.showcase.js",
+      mode: "showcase",
+      preview: { host: "127.0.0.1", port: 8795, strictPort: true },
+    });
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  for (let i = 0; i < 2; i++) {
+    const email = "queueiq-" + randomUUID() + "@example.com",
+      password = randomUUID() + "Aa2!";
+    const { data, error } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (error) throw Error(error.message);
+    users.push({ email, password, id: data.user.id });
+  }
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  p.setDefaultTimeout(12000);
+  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  await p.goto(process.argv[2] || "http://127.0.0.1:8795", {
+    waitUntil: "domcontentloaded",
+  });
+  await click("My reports");
+  await click("Sign in");
+  await p.getByLabel("Email", { exact: true }).fill(users[0].email);
+  await p.getByLabel("Password", { exact: true }).fill(users[0].password);
+  await click("Sign in");
+  await p.getByText("Signed in.").waitFor();
+  await click("Close reports");
+
+  await click("Queues");
+  await p.getByLabel("Queue name").fill("Demo reception");
+  await click("Create queue");
+  const join = await p.getByLabel("Visitor link").inputValue();
+  assert.ok(join.includes("#join/"));
+  await p.locator(".shareDesk svg").first().waitFor();
+  const q = join.split("/").at(-1);
+  const other = createClient(url, pub, options);
+  const login = await other.auth.signInWithPassword({
+    email: users[1].email,
+    password: users[1].password,
+  });
+  assert.ok(!login.error);
+  assert.ok((await other.rpc("queueiq_line", { op: "pause", q })).error);
+  const a = await browser.newPage({ viewport: { width: 375, height: 812 } });
+  const b = await browser.newPage();
+  for (const v of [a, b]) {
+    v.setDefaultTimeout(14000);
+    await v.goto(join, { waitUntil: "domcontentloaded" });
+    await v.getByText("Join queue", { exact: true }).click();
+  }
+  await b.getByText(/1 ahead in line/).waitFor();
+  await a.reload({ waitUntil: "domcontentloaded" });
+  await a.locator(".ticketBanner strong").getByText("A001").waitFor();
+  assert.ok(
+    await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await click("Refresh");
+  await click("Call next A001");
+  await a.getByText(/Your turn/).waitFor();
+  await click("Complete service");
+  await a.getByText("Service complete").waitFor();
+  b.once("dialog", (d) => d.accept());
+  await b.getByText("Cancel ticket").click();
+  await b.getByText("Ticket cancelled").waitFor();
+  await click("Pause joining");
+  await click("Refresh");
+  p.once("dialog", (d) => d.accept());
+  await click("Delete queue");
+  await p.getByText("No queues yet.").waitFor();
+  await other.auth.signOut();
+  console.log(
+    "Staff, QR link, cross-owner denial, anonymous tickets, reload, position, call, service, cancellation and cleanup passed",
+  );
+} finally {
+  await browser.close();
+  app?.httpServer.close();
+  for (const u of users) {
+    const bucket = admin.storage.from("queueiq-reports");
+    const { data } = await bucket.list(u.id);
+    if (data?.length) await bucket.remove(data.map((f) => u.id + "/" + f.name));
+    const { error } = await admin.auth.admin.deleteUser(u.id);
+    if (error) throw Error(error.message);
+  }
+  console.log("Cleaned up", users.length, "temporary accounts");
+}
