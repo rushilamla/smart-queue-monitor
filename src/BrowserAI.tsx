@@ -1,4 +1,5 @@
 import { estimate, summarise } from "./estimate";
+import { Insights } from "./Insights";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Camera,
@@ -222,41 +223,43 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
           [Timer, "Inference", ms === null ? "—" : ms + " ms", "Last frame"],
         ]}
       />
-      <div className="grid">
-        <Feed {...{ feed, source, zones, save }} />
-        <section className="card panel aiPanel">
-          <div className="bar">
-            <h3>{live ? "Webcam" : "Local video"}</h3>
-            <button className="primary" onClick={stop}>
-              <Square />
-              Stop
-            </button>
-          </div>
-          <p role="status">{status}</p>
-          <p>
-            <b>1. Set your zones</b>
-            <br />
-            Use the dashed square above the video. Draw the queue in amber and
-            the service area in teal. Press Apply.
-          </p>
-          <p>
-            <b>2. Follow the tracks</b>
-            <br />A person’s feet determine zone membership. Enable the flame
-            icon to see recent occupancy.
-          </p>
-          <p>
-            <b>3. Review results</b>
-            <br />
-            Open analytics below to export the latest 1,500 samples. Seeking
-            clears the current window.
-          </p>
-          <p>
-            {live
-              ? "Pause keeps camera access active. Stop releases it."
-              : "Video stays in this browser. Detection samples depend on device speed."}
-          </p>
-        </section>
-      </div>
+      <Insights rows={rows} zones={zones}>
+        <div className="grid">
+          <Feed {...{ feed, source, zones, save }} />
+          <section className="card panel aiPanel">
+            <div className="bar">
+              <h3>{live ? "Webcam" : "Local video"}</h3>
+              <button className="primary" onClick={stop}>
+                <Square />
+                Stop
+              </button>
+            </div>
+            <p role="status">{status}</p>
+            <p>
+              <b>1. Set your zones</b>
+              <br />
+              Use the dashed square above the video. Draw the queue in amber and
+              the service area in teal. Press Apply.
+            </p>
+            <p>
+              <b>2. Follow the tracks</b>
+              <br />A person’s feet determine zone membership. Enable the flame
+              icon to see recent occupancy.
+            </p>
+            <p>
+              <b>3. Review results</b>
+              <br />
+              Open analytics below to export the latest 1,500 samples. Seeking
+              clears the current window.
+            </p>
+            <p>
+              {live
+                ? "Pause keeps camera access active. Stop releases it."
+                : "Video stays in this browser. Detection samples depend on device speed."}
+            </p>
+          </section>
+        </div>
+      </Insights>
       <details className="card panel archive">
         <summary>Session analytics and CSV · {rows.length} samples</summary>
         <div className="tip">

@@ -1,0 +1,87 @@
+.alertBar,
+.alertBar > div,
+.analysisGrid h3,
+.alertBar label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.alertBar {
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  border-left: 4px solid #16ac93;
+}
+.alertBar .rules {
+  margin-left: auto;
+}
+.alertBar select {
+  font-size: 12px;
+}
+.alertBar.hot {
+  color: #a12e1d;
+  background: #fff2ed;
+  border-left-color: #dc4928;
+}
+.alertBar.watch {
+  color: #765000;
+  background: #fffaee;
+  border-left-color: #e3a223;
+}
+.alertBar button {
+  background: white;
+  border: 1px solid currentColor;
+}
+.analysisGrid {
+  grid-template-columns: 1.3fr 1fr;
+  margin-top: 20px;
+}
+.analysisGrid .row {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 0;
+}
+.analysisGrid .row b {
+  font-size: 14px;
+  text-align: right;
+}
+.analysisGrid .bar,
+.incident .bar {
+  flex-wrap: wrap;
+}
+.flowmap {
+  display: block;
+  background: #112444;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 17px 0;
+}
+.incident .table {
+  max-height: 260px;
+  overflow: auto;
+}
+@media (max-width: 850px) {
+  .analysisGrid {
+    grid-template-columns: 1fr;
+  }
+  .alertBar {
+    padding: 12px;
+    gap: 8px;
+  }
+  .alertBar .rules {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+  .alertBar label {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .alertBar select {
+    padding: 5px;
+  }
+  .analysisGrid .row b {
+    font-size: 12px;
+  }
+}

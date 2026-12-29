@@ -16,3 +16,5 @@ In Simulation lab choose separate lines, increase the staffing cost and reduce t
 Choose Edit zones, select Queue or Service, then Polygon. Tap 3–24 corners, Undo as needed, Finish polygon and Apply. Keep the two shapes apart. Use Change source → Pair smartphone for the [phone setup](PHONE.md).
 
 In Simulation lab play at 1–60×, scrub the timeline, toggle separate lines and adjust patience. Service bars show progress. Leaving before service counts as a target miss and consumes no service slot. Mean wait includes only visitors eventually served. Load observed service time imports a rounded mean from a saved session with at least five service exits and a mean within 30–300 seconds. Arrivals and patience remain assumptions.
+
+**Congestion and flow** — In Tracking demo choose Animated scene, Rush, two people and one second. Acknowledge an alert and download Incident CSV. Select one track on the movement map, vary trail duration and rewind to compare. The same controls work on clinic replay and Live AI. Live AI analyses at most the latest 1,500 samples. Alerts appear in the current page only.

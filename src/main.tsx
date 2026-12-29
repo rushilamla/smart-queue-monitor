@@ -7,6 +7,7 @@ import { staffing } from "./staffing";
 import { benchmark } from "./benchmark";
 import { Secondary } from "./Secondary";
 import { History } from "./History";
+import { Insights } from "./Insights";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -288,62 +289,66 @@ function Workspace({
             }}
           />
         </div>
-        <div className={second ? "grid dual" : "grid"}>
-          <Feed {...{ feed, source, zones, save }} />
-          {second ? (
-            <Secondary source={second} />
-          ) : (
-            <div className="side">
-              <section className="card panel">
-                <div className="bar">
-                  <h3>Zone occupancy</h3>
-                  <Radio className="teal" />
-                </div>
-                <div className="distribution">
-                  {[
-                    now.waiting,
-                    now.serving,
-                    now.tracks.length - now.waiting - now.serving,
-                  ].map((n, i) => (
-                    <span key={i} className={"c" + i} style={{ flex: n }} />
-                  ))}
-                </div>
-                {["Queue zone", "Service zone", "Outside zones"].map((s, i) => (
-                  <div className="row" key={s}>
-                    <i className={"c" + i} />
-                    {s}
-                    <b>
-                      {recorded
-                        ? [
-                            now.waiting,
-                            now.serving,
-                            now.tracks.length - now.waiting - now.serving,
-                          ][i]
-                        : "—"}
-                    </b>
+        <Insights rows={history} zones={zones}>
+          <div className={second ? "grid dual" : "grid"}>
+            <Feed {...{ feed, source, zones, save }} />
+            {second ? (
+              <Secondary source={second} />
+            ) : (
+              <div className="side">
+                <section className="card panel">
+                  <div className="bar">
+                    <h3>Zone occupancy</h3>
+                    <Radio className="teal" />
                   </div>
-                ))}
-              </section>
-              <section className="card panel trend">
-                <div className="bar">
-                  <h3>People in view</h3>
-                  <small>{replay ? "Full replay" : "Recent samples"}</small>
-                </div>
-                <Chart
-                  data={stats.map((r) => r.tracks.length)}
-                  marker={replay ? time / (feed.duration || 1) : 1}
-                />
-                <div className="ends">
-                  <span>{clock(stats[0]?.t ?? 0)}</span>
-                  <span>{clock(stats.at(-1)?.t ?? 0)}</span>
-                </div>
-                <button className="link" onClick={() => go(1)}>
-                  View analytics <ArrowRight />
-                </button>
-              </section>
-            </div>
-          )}
-        </div>
+                  <div className="distribution">
+                    {[
+                      now.waiting,
+                      now.serving,
+                      now.tracks.length - now.waiting - now.serving,
+                    ].map((n, i) => (
+                      <span key={i} className={"c" + i} style={{ flex: n }} />
+                    ))}
+                  </div>
+                  {["Queue zone", "Service zone", "Outside zones"].map(
+                    (s, i) => (
+                      <div className="row" key={s}>
+                        <i className={"c" + i} />
+                        {s}
+                        <b>
+                          {recorded
+                            ? [
+                                now.waiting,
+                                now.serving,
+                                now.tracks.length - now.waiting - now.serving,
+                              ][i]
+                            : "—"}
+                        </b>
+                      </div>
+                    ),
+                  )}
+                </section>
+                <section className="card panel trend">
+                  <div className="bar">
+                    <h3>People in view</h3>
+                    <small>{replay ? "Full replay" : "Recent samples"}</small>
+                  </div>
+                  <Chart
+                    data={stats.map((r) => r.tracks.length)}
+                    marker={replay ? time / (feed.duration || 1) : 1}
+                  />
+                  <div className="ends">
+                    <span>{clock(stats[0]?.t ?? 0)}</span>
+                    <span>{clock(stats.at(-1)?.t ?? 0)}</span>
+                  </div>
+                  <button className="link" onClick={() => go(1)}>
+                    View analytics <ArrowRight />
+                  </button>
+                </section>
+              </div>
+            )}
+          </div>
+        </Insights>
         <section className="card panel tracks">
           <div className="bar">
             <h3>Active tracks</h3>

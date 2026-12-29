@@ -1,6 +1,7 @@
 import { Clinic, Validation } from "./Clinic";
 import { BrowserAI } from "./BrowserAI";
 import { Camera } from "lucide-react";
+import { Insights } from "./Insights";
 import React, { useState, useMemo, useEffect } from "react";
 import {
   Users,
@@ -184,73 +185,81 @@ function Demo({ open }: { open: () => void }) {
           ],
         ]}
       />
-      <div className="grid showgrid">
-        <section className="card feed">
-          <div className="bar">
-            <h3>Service desk</h3>
-            <select
-              aria-label="Arrival pattern"
-              value={gap}
-              onChange={(e) => set(+e.target.value)}
-            >
-              <option value="12">Quiet · every 12s</option>
-              <option value="7">Busy · every 7s</option>
-              <option value="5">Rush · every 5s</option>
-            </select>
-          </div>
-          <div className="screen">
-            <Floor now={now} />
-          </div>
-          <div className="controls">
-            <button
-              aria-label={playing ? "Pause" : "Play"}
-              onClick={() => play(!playing)}
-            >
-              {playing ? <Pause /> : <Play />}
-            </button>
-            <code>{stamp(now.t)}</code>
-            <input
-              aria-label="Scene time"
-              type="range"
-              max={1200}
-              value={index}
-              onChange={(e) => {
-                tick(+e.target.value);
-                play(false);
-              }}
-            />
-            <code>02:00</code>
-            <b>2×</b>
-          </div>
-        </section>
-        <div className="side">
-          <section className="card panel trend">
-            <h3>Queue length</h3>
-            <Chart
-              data={rows.filter((_, i) => i % 10 === 0).map((r) => r.waiting)}
-              marker={index / 1200}
-            />
-            <div className="ends">
-              <span>00:00</span>
-              <span>02:00</span>
+      <Insights
+        rows={past}
+        zones={[
+          [0.18, 0.56, 0.58, 0.22],
+          [0.76, 0.56, 0.15, 0.22],
+        ]}
+      >
+        <div className="grid showgrid">
+          <section className="card feed">
+            <div className="bar">
+              <h3>Service desk</h3>
+              <select
+                aria-label="Arrival pattern"
+                value={gap}
+                onChange={(e) => set(+e.target.value)}
+              >
+                <option value="12">Quiet · every 12s</option>
+                <option value="7">Busy · every 7s</option>
+                <option value="5">Rush · every 5s</option>
+              </select>
             </div>
-            <div className="row">
-              Mean service time
-              <b>{service.length ? mean(service).toFixed(1) + "s" : "—"}</b>
+            <div className="screen">
+              <Floor now={now} />
+            </div>
+            <div className="controls">
+              <button
+                aria-label={playing ? "Pause" : "Play"}
+                onClick={() => play(!playing)}
+              >
+                {playing ? <Pause /> : <Play />}
+              </button>
+              <code>{stamp(now.t)}</code>
+              <input
+                aria-label="Scene time"
+                type="range"
+                max={1200}
+                value={index}
+                onChange={(e) => {
+                  tick(+e.target.value);
+                  play(false);
+                }}
+              />
+              <code>02:00</code>
+              <b>2×</b>
             </div>
           </section>
-          <section className="card panel">
-            <h3>Would another counter help?</h3>
-            <p>
-              Compare staffing costs, queues and walkouts over 30 simulated
-              hours per plan.
-            </p>
-            <button className="link" onClick={open}>
-              Open simulation lab <ArrowRight />
-            </button>
-          </section>
+          <div className="side">
+            <section className="card panel trend">
+              <h3>Queue length</h3>
+              <Chart
+                data={rows.filter((_, i) => i % 10 === 0).map((r) => r.waiting)}
+                marker={index / 1200}
+              />
+              <div className="ends">
+                <span>00:00</span>
+                <span>02:00</span>
+              </div>
+              <div className="row">
+                Mean service time
+                <b>{service.length ? mean(service).toFixed(1) + "s" : "—"}</b>
+              </div>
+            </section>
+            <section className="card panel">
+              <h3>Would another counter help?</h3>
+              <p>
+                Compare staffing costs, queues and walkouts over 30 simulated
+                hours per plan.
+              </p>
+              <button className="link" onClick={open}>
+                Open simulation lab <ArrowRight />
+              </button>
+            </section>
+          </div>
         </div>
-      </div>
+      </Insights>
       <details className="card panel archive">
         <summary>Full run analytics and CSV</summary>
         <Analytics stats={rows} replay={true} />

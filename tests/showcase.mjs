@@ -46,6 +46,10 @@ try {
     { timeout: 25000 },
   );
   await click("Pause");
+  await p.locator(".flowmap circle").first().waitFor();
+  await p.getByLabel("Trail duration").selectOption("5");
+  await p.getByLabel("Focus track").selectOption({ index: 1 });
+  assert.ok((await p.locator(".flowmap circle").count()) >= 1);
   await click("Try live AI");
   await p.locator("input[type=file]").setInputFiles("sample.mp4");
   await p.waitForSelector(".box, .problem", { timeout: 60000 });
@@ -80,6 +84,24 @@ try {
   await click("Pause");
   await p.screenshot({ path: ".local/public.png" });
   await p.getByLabel("Arrival pattern").selectOption("5");
+  await p.getByLabel("Queue threshold").selectOption("2");
+  await p.getByLabel("Alert delay").selectOption("1");
+  await p.getByRole("alert").waitFor();
+  await click("Acknowledge");
+  await p.locator(".alertBar").getByText("Acknowledged").waitFor();
+  assert.ok(
+    await p
+      .locator(".flowmap polyline")
+      .first()
+      .evaluate((line) => line.getTotalLength() > 20),
+  );
+  const incident = p.waitForEvent("download");
+  await click("Incident CSV");
+  assert.equal((await incident).suggestedFilename(), "queueiq-incidents.csv");
+  await p.locator(".analysisGrid").screenshot({ path: ".local/flow.png" });
+  await p.getByLabel("Scene time").press("Home");
+  assert.equal(await p.locator(".incident tbody tr").count(), 0);
+  await p.getByLabel("Queue threshold").selectOption("50");
   await p.getByLabel("Scene time").press("End");
   await p.locator("summary").click();
   const dl = p.waitForEvent("download");

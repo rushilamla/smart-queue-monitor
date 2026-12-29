@@ -1,3 +1,4 @@
+import { Insights } from "./Insights";
 import React, { useMemo, useState } from "react";
 import {
   Clock3,
@@ -67,40 +68,42 @@ export function Clinic({ open }: { open: () => void }) {
           ],
         ]}
       />
-      <div className="grid showgrid">
-        <Feed {...{ feed, source: demo, zones, save }} />
-        <div className="side">
-          <section className="card panel trend">
-            <h3>People in view</h3>
-            <Chart
-              data={rows.map((r) => r.tracks.length)}
-              marker={time / (duration || 1)}
-            />
-            <div className="ends">
-              <span>00:00</span>
-              <span>{clock(duration)}</span>
-            </div>
-            <div className="row">
-              Active track IDs
-              <b>{now.tracks.map((p) => "#" + p.id).join(" ") || "—"}</b>
-            </div>
-          </section>
-          <section className="card panel">
-            <h3>Follow the queue</h3>
-            <p>
-              Recorded YOLOv8n detections are matched across frames in your
-              browser. Amber marks the queue and teal marks service.
-            </p>
-            <p>
-              Pause and edit the zones to see how counts change. A dash means no
-              complete wait was observed.
-            </p>
-            <button className="link" onClick={open}>
-              Open simulation lab <ArrowRight />
-            </button>
-          </section>
+      <Insights rows={rows.filter((r) => r.t <= time)} zones={zones}>
+        <div className="grid showgrid">
+          <Feed {...{ feed, source: demo, zones, save }} />
+          <div className="side">
+            <section className="card panel trend">
+              <h3>People in view</h3>
+              <Chart
+                data={rows.map((r) => r.tracks.length)}
+                marker={time / (duration || 1)}
+              />
+              <div className="ends">
+                <span>00:00</span>
+                <span>{clock(duration)}</span>
+              </div>
+              <div className="row">
+                Active track IDs
+                <b>{now.tracks.map((p) => "#" + p.id).join(" ") || "—"}</b>
+              </div>
+            </section>
+            <section className="card panel">
+              <h3>Follow the queue</h3>
+              <p>
+                Recorded YOLOv8n detections are matched across frames in your
+                browser. Amber marks the queue and teal marks service.
+              </p>
+              <p>
+                Pause and edit the zones to see how counts change. A dash means
+                no complete wait was observed.
+              </p>
+              <button className="link" onClick={open}>
+                Open simulation lab <ArrowRight />
+              </button>
+            </section>
+          </div>
         </div>
-      </div>
+      </Insights>
       <details className="card panel archive">
         <summary>Replay analytics and CSV</summary>
         <Analytics stats={rows} replay />
