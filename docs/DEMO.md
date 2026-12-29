@@ -26,3 +26,5 @@ Open [Queues](https://queueiq-rushil.vercel.app/#queues). Join the practice queu
 On Tracking demo, ask “How long is the wait?” and expand Supporting metrics. Compare the staffing recommendation in Simulation lab. Open [Beat the AI](https://queueiq-rushil.vercel.app/#challenge) and try Lunch surge with four counters and one shared line. Compare walkouts, service delays and spend, then replay with another policy. New round changes the seeds.
 
 Open [Vision benchmarks](https://queueiq-rushil.vercel.app/#benchmarks), inspect per-frame counts and compare coverage alongside ID switches. In Live AI, try the eye icon, then review median and P95 worker time and analysed frames per second.
+
+Open [Forecasts](https://queueiq-rushil.vercel.app/#forecasts). Pick 60 minutes, change counter capacity, compare test errors and export the backtest. Choose Individual wait to estimate a new visitor’s wait by queue size. Each view provides its own example CSV. Switching views clears imports. The demo uses generated data, independent of Tracking demo and Live AI.

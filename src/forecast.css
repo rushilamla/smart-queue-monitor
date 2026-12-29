@@ -1,0 +1,113 @@
+.forecast {
+  margin-bottom: 24px;
+}
+.forecast p {
+  margin: 12px 0;
+  line-height: 1.6;
+  color: #506481;
+}
+.forecast .bar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.forecast h3 {
+  white-space: normal;
+}
+.forecastSource,
+.forecastGrid,
+.timecards {
+  margin: 16px 0;
+}
+.forecastSource .upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: white;
+  background: #295de5;
+  overflow: hidden;
+}
+.upload:focus-within {
+  outline: 3px solid #102344;
+}
+.forecastSource input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+}
+.timecards,
+.forecastGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.timecards button {
+  background: white;
+  border: 1px solid var(--line);
+  flex-direction: column;
+  align-items: start;
+  padding: 18px;
+  border-radius: 14px;
+  color: #405576;
+}
+.timecards button:hover {
+  border-color: #295de5;
+}
+.timecards button[aria-pressed="true"] {
+  color: white;
+  background: #163266;
+}
+.timecards strong,
+.loadCheck strong {
+  font-size: 30px;
+  letter-spacing: -1px;
+}
+.forecastGrid {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+}
+.forecastGrid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+.forecastGrid select {
+  border: 1px solid var(--line);
+}
+.loadCheck,
+.plot {
+  padding: 16px;
+  border-radius: 12px;
+  background: #edf4ff;
+  margin: 18px 0;
+}
+.loadCheck p {
+  margin-bottom: 0;
+}
+.plot svg {
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+  display: block;
+  background: repeating-linear-gradient(white 0 24%, #dfe7f6 24% 25%);
+}
+.forecastGrid .row {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+@media (max-width: 800px) {
+  .forecastGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .timecards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .timecards button {
+    padding: 12px;
+  }
+}

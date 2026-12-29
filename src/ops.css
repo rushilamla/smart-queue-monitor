@@ -86,7 +86,7 @@
 .outcomes i + i {
   background: #ffcf71;
 }
-@media (max-width: 1400px) {
+@media (max-width: 1600px) {
   header .top .author {
     display: none;
   }
@@ -97,7 +97,7 @@
     padding-inline: 8px;
   }
 }
-@media (max-width: 1090px) {
+@media (max-width: 1230px) {
   header nav svg {
     display: none;
   }
@@ -106,11 +106,21 @@
     font-size: 11px;
   }
 }
-@media (max-width: 810px) {
+@media (max-width: 940px) {
+  header .top nav button:last-child:nth-child(7) {
+    grid-column: 1/-1;
+  }
   .arena {
     grid-template-columns: minmax(0, 1fr);
   }
+  header .top {
+    flex-wrap: wrap;
+    height: auto;
+    padding-top: 12px;
+  }
   header .top nav {
+    width: 100%;
+    order: 3;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     height: auto;

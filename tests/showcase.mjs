@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -145,6 +146,47 @@ try {
     await p.locator(".notes table").first().locator("tbody tr").count(),
     13,
   );
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await click("Forecasts");
+  await p.reload();
+  await p.getByText("Held-out performance").waitFor({ timeout: 30000 });
+  assert.equal(await p.locator(".timecards button").count(), 4);
+  await p.locator(".timecards button").last().click();
+  await p.getByRole("heading", { name: "Next 60 minutes" }).waitFor();
+  await p.getByText("Offline comparison").waitFor();
+  for (const width of [390, 820, 1024, 1366]) {
+    await p.setViewportSize({ width, height: 844 });
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      "Forecast width " + width,
+    );
+  }
+  const take = async (name) => {
+    const done = p.waitForEvent("download");
+    await click(name);
+    return readFileSync(await (await done).path(), "utf8");
+  };
+  assert.equal((await take("Forecast CSV")).split("\n").length, 5);
+  const sample = await take("Sample CSV");
+  const load = async (csv) =>
+    p.getByLabel("Import forecast CSV").setInputFiles({
+      name: "sample.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(csv),
+    });
+  await load("bad,data");
+  await p.getByRole("alert").waitFor();
+  await load(sample);
+  await p.getByText("Held-out performance").waitFor({ timeout: 30000 });
+  assert.equal(await p.getByText("Offline comparison").count(), 0);
+  await click("Individual wait");
+  await p.getByLabel("People ahead").selectOption("2");
+  assert.ok((await take("Backtest CSV")).split("\n").length > 100);
+  await p.setViewportSize({ width: 390, height: 844 });
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );

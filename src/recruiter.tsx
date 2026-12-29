@@ -4,7 +4,8 @@ import { Clinic, Validation } from "./Clinic";
 import { BrowserAI } from "./BrowserAI";
 import "./queues.css";
 import { Challenge } from "./Challenge";
-import { Trophy, Ticket, Camera } from "lucide-react";
+import { Forecast } from "./ForecastLab";
+import { ChartSpline, Trophy, Ticket, Camera } from "lucide-react";
 import { Insights } from "./Insights";
 import React, { useState, useMemo, useEffect } from "react";
 import {
@@ -35,8 +36,17 @@ const tabs = [
   "Project notes",
   queueEnabled ? "Queues" : null,
   "Beat the AI",
+  "Forecasts",
 ];
-const icons = [MonitorPlay, Camera, FlaskConical, Info, Ticket, Trophy];
+const icons = [
+  MonitorPlay,
+  Camera,
+  FlaskConical,
+  Info,
+  Ticket,
+  Trophy,
+  ChartSpline,
+];
 function makeRun(gap: number) {
   const step = tracker([
     [0.18, 0.56, 0.58, 0.22],
@@ -323,13 +333,15 @@ export function Recruiter() {
   const route = () =>
     queueEnabled && /^#(join\/|queues)/.test(location.hash)
       ? 4
-      : location.hash === "#benchmarks"
-        ? 3
-        : location.hash === "#challenge"
-          ? 5
-          : location.hash === "#live"
-            ? 1
-            : 0;
+      : location.hash === "#forecasts"
+        ? 6
+        : location.hash === "#benchmarks"
+          ? 3
+          : location.hash === "#challenge"
+            ? 5
+            : location.hash === "#live"
+              ? 1
+              : 0;
   const [tab, select] = useState(route);
   const [fragment, hash] = useState(location.hash);
   useEffect(() => {
@@ -344,15 +356,17 @@ export function Recruiter() {
     history.replaceState(
       null,
       "",
-      i === 3
-        ? "#benchmarks"
-        : i === 5
-          ? "#challenge"
-          : i === 1
-            ? "#live"
-            : i === 4
-              ? "#queues"
-              : location.pathname,
+      i === 6
+        ? "#forecasts"
+        : i === 3
+          ? "#benchmarks"
+          : i === 5
+            ? "#challenge"
+            : i === 1
+              ? "#live"
+              : i === 4
+                ? "#queues"
+                : location.pathname,
     );
     hash(location.hash);
     select(i);
@@ -411,6 +425,7 @@ export function Recruiter() {
                     "BEHIND THE PROJECT",
                     "DIGITAL TICKETS",
                     "OPTIMISATION CHALLENGE",
+                    "PREDICTIVE ML",
                   ][tab]
                 }
               </div>
@@ -423,6 +438,7 @@ export function Recruiter() {
                     "How QueueIQ works",
                     "Virtual queues",
                     "Beat the AI",
+                    "Demand & wait forecasts",
                   ][tab]
                 }
               </h1>
@@ -437,6 +453,7 @@ export function Recruiter() {
                     "Tracking, measurement and validation.",
                     "Join from your phone or manage a line from the desk.",
                     "Balance staffing costs and wait times against a simulation optimiser.",
+                    "Train and evaluate models in your browser using sample data or your own history.",
                   ][tab]
                 }
               </p>
@@ -468,6 +485,8 @@ export function Recruiter() {
             <BrowserAI />
           ) : tab === 2 ? (
             <Lab />
+          ) : tab === 6 ? (
+            <Forecast />
           ) : tab === 5 ? (
             <Challenge />
           ) : tab === 4 ? (

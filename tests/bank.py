@@ -9,6 +9,7 @@ import io
 import json
 import subprocess
 import heapq
+import sys
 
 
 def timestamp(s):
@@ -44,4 +45,14 @@ for t, batch in itertools.groupby(sorted(queue),key=lambda q:q[0]):
         if served:
             data.append(dict(start=t,end=end,ahead=ahead,seconds=end-t))
         heapq.heappush(active,end)
-subprocess.run(["node","--import","tsx","tests/holdout.ts"],input=json.dumps(data),text=True,check=True)
+if "--forecast" in sys.argv:
+    counts = [0] * (28 * 288)
+    for t, _, _ in queue:
+        index = (t - 86400) // 300
+        if 0 <= index < len(counts):
+            counts[index] += 1
+    waits = [[r["start"], r["ahead"], r["seconds"]] for r in data[-15000:]]
+    subprocess.run(["node", "--import", "tsx", "tests/privateForecast.ts"],
+                   input=json.dumps(dict(counts=counts, waits=waits)), text=True, check=True)
+else:
+    subprocess.run(["node","--import","tsx","tests/holdout.ts"],input=json.dumps(data),text=True,check=True)
