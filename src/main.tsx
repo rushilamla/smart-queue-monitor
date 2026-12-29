@@ -7,6 +7,7 @@ import { staffing } from "./staffing";
 import { benchmark } from "./benchmark";
 import { Secondary } from "./Secondary";
 import { History } from "./History";
+import { Assistant } from "./Assistant";
 import { SaveReport } from "./Library";
 import { Insights } from "./Insights";
 import React, { useState, useMemo, useRef, useEffect } from "react";
@@ -658,6 +659,19 @@ export function Lab() {
     plan = staffing(trials, cost, budget),
     target = plan.best?.counters,
     chosen = plan.rates[proposed - 1];
+  const scenario = {
+    Budget: budget,
+    Recommended: target ?? null,
+    "Arrivals per hour": rate,
+    "Mean service (s)": service,
+    "Baseline counters": base,
+    "Proposed counters": proposed,
+    "Baseline wait (s)": Math.round(a.avg),
+    "Proposed wait (s)": Math.round(b.avg),
+    Completed: b.done,
+    "Hourly cost": chosen.spend,
+    "Target hits out of 30": chosen.hits,
+  };
   return (
     <>
       <Metrics
@@ -668,6 +682,10 @@ export function Lab() {
           [UserRoundCheck, "Served by close", b.done, "Proposed plan"],
         ]}
       />
+      <Assistant
+        simulation
+        read={() => ({ source: "Simulation", summary: scenario })}
+      />
       <div className="grid lab">
         <section className="card panel">
           <div className="bar">
@@ -675,17 +693,7 @@ export function Lab() {
             <SaveReport
               make={() => ({
                 source: "Simulation",
-                summary: {
-                  "Arrivals per hour": rate,
-                  "Mean service (s)": service,
-                  "Baseline counters": base,
-                  "Proposed counters": proposed,
-                  "Baseline wait (s)": Math.round(a.avg),
-                  "Proposed wait (s)": Math.round(b.avg),
-                  Completed: b.done,
-                  "Hourly cost": chosen.spend,
-                  "Target hits out of 30": chosen.hits,
-                },
+                summary: scenario,
                 csv: [
                   "minute,baseline_queue,proposed_queue",
                   ...a.series.map((n, i) => [i, n, b.series[i]].join(",")),

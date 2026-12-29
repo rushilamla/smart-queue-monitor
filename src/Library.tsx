@@ -1,3 +1,4 @@
+import { Assistant } from "./Assistant";
 import React, {
   useState,
   useRef,
@@ -389,6 +390,10 @@ export function Library({ children }: { children: React.ReactNode }) {
                     <b>{typeof v === "number" ? v : "—"}</b>
                   </div>
                 ))}
+                <Assistant
+                  simulation={r.source === "Simulation"}
+                  read={() => ({ source: r.source, summary: r.summary })}
+                />
                 <button disabled={busy} onClick={() => exportFile(r)}>
                   <Download />
                   Download CSV

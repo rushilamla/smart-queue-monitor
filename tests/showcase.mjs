@@ -50,6 +50,14 @@ try {
   await p.getByLabel("Trail duration").selectOption("5");
   await p.getByLabel("Focus track").selectOption({ index: 1 });
   assert.ok((await p.locator(".flowmap circle").count()) >= 1);
+  await click("Peak queue");
+  await p
+    .locator(".reply")
+    .getByText(/Peak queue \d/)
+    .waitFor();
+  await p.getByLabel("Operations question").fill("Forecast waits tomorrow");
+  await p.getByLabel("Operations question").press("Enter");
+  await p.getByText(/I can only explain/).waitFor();
   await click("Try live AI");
   await p.locator("input[type=file]").setInputFiles("sample.mp4");
   await p.waitForSelector(".box, .problem", { timeout: 60000 });
@@ -109,6 +117,8 @@ try {
   await dl;
   await click("Open simulation lab");
   await p.locator(".twin").waitFor();
+  await click("Staffing recommendation");
+  await p.getByText(/proposed counters met/).waitFor();
   await p.getByLabel("Separate lines", { exact: false }).check();
   await p.setViewportSize({ width: 390, height: 844 });
   for (const tab of ["Simulation lab", "Project notes", "Tracking demo"]) {
@@ -120,6 +130,17 @@ try {
       tab,
     );
   }
+  await click("Beat the AI");
+  await p.reload();
+  await click("Lunch surge");
+  await p.locator(".arena select").selectOption("4");
+  await click("Run challenge");
+  await p.getByText(/You win/).waitFor();
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await click("New round");
+  await p.getByText(/Round 2/).waitFor();
   await click("Queues");
   await click("Join practice queue");
   for (let i = 0; i < 3; i++) await click("Finish & call next");

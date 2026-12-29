@@ -22,3 +22,5 @@ In Simulation lab play at 1–60×, scrub the timeline, toggle separate lines an
 ## Virtual queues
 
 Open [Queues](https://queueiq-rushil.vercel.app/#queues). Join the practice queue and advance the line three times. For a real desk, sign in, create a named queue, and share the visitor link or QR. Each desk calls one visitor at a time. Complete or skip that ticket before calling another. Pause joining and clear active tickets before deleting a queue. Visitors can cancel before being called. The site updates every five seconds while visible. Wait estimates use the configured service time, separate from camera measurements.
+
+On Tracking demo, ask “How long is the wait?” and expand Supporting metrics. Compare the staffing recommendation in Simulation lab. Open [Beat the AI](https://queueiq-rushil.vercel.app/#challenge) and try Lunch surge with four counters and one shared line. Compare walkouts, service delays and spend, then replay with another policy. New round changes the seeds.

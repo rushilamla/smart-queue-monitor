@@ -1,3 +1,4 @@
+import { Assistant } from "./Assistant";
 import { SaveReport } from "./Library";
 import { snapshot, type Draft } from "./reports";
 import React, { useId, useMemo, useState } from "react";
@@ -269,6 +270,17 @@ export function Insights({
         </div>
       </section>
       {children}
+      <Assistant
+        key={source}
+        read={() => ({
+          source,
+          summary: {
+            ...snapshot(rows, source, threshold, hold).summary,
+            Waiting: now?.waiting ?? null,
+            Active: +!!active,
+          },
+        })}
+      />
       <div className="grid analysisGrid">
         <Flow rows={rows} zones={zones} />
         <section className="card panel">

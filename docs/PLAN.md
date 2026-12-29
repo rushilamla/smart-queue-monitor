@@ -35,3 +35,6 @@ Report library — device saves are enabled by default in showcase mode. Explici
 
 Cloud release — the dedicated QueueIQ Supabase project in Mumbai is active. Applied 20261229195347_queueiq_reports.sql, enabled the production callback URL and verified two-account isolation on the production site. Temporary accounts were cleaned up. Outbound confirmation and reset email delivery still require mailbox validation.
 M6 — guest digital tickets with QR links, staff calls and no-login practice desk. Digital and physical queues are separate. Cross-channel reconciliation and background notifications remain open.
+
+### M5 / M6 · Public assistant and optimisation game
+Released browser-only intent matching with per-answer aggregate evidence for monitor windows, staffing trials and saved reports. The assistant cannot perform actions or query across accounts. The challenge compares budget-constrained FIFO and shortest-line staffing on identical simulated demand. Scenarios are illustrative and tuned for gameplay. Scores do not estimate performance on real shifts.

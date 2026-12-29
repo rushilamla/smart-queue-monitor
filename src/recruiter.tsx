@@ -2,7 +2,8 @@ import { Library, ReportButton } from "./Library";
 import { Clinic, Validation } from "./Clinic";
 import { BrowserAI } from "./BrowserAI";
 import "./queues.css";
-import { Ticket, Camera } from "lucide-react";
+import { Challenge } from "./Challenge";
+import { Trophy, Ticket, Camera } from "lucide-react";
 import { Insights } from "./Insights";
 import React, { useState, useMemo, useEffect } from "react";
 import {
@@ -31,9 +32,10 @@ const tabs = [
   "Live AI",
   "Simulation lab",
   "Project notes",
-  ...(queueEnabled ? ["Queues"] : []),
+  queueEnabled ? "Queues" : null,
+  "Beat the AI",
 ];
-const icons = [MonitorPlay, Camera, FlaskConical, Info, Ticket];
+const icons = [MonitorPlay, Camera, FlaskConical, Info, Ticket, Trophy];
 function makeRun(gap: number) {
   const step = tracker([
     [0.18, 0.56, 0.58, 0.22],
@@ -319,9 +321,11 @@ export function Recruiter() {
   const route = () =>
     queueEnabled && /^#(join\/|queues)/.test(location.hash)
       ? 4
-      : location.hash === "#live"
-        ? 1
-        : 0;
+      : location.hash === "#challenge"
+        ? 5
+        : location.hash === "#live"
+          ? 1
+          : 0;
   const [tab, select] = useState(route);
   const [fragment, hash] = useState(location.hash);
   useEffect(() => {
@@ -336,7 +340,13 @@ export function Recruiter() {
     history.replaceState(
       null,
       "",
-      i === 1 ? "#live" : i === 4 ? "#queues" : location.pathname,
+      i === 5
+        ? "#challenge"
+        : i === 1
+          ? "#live"
+          : i === 4
+            ? "#queues"
+            : location.pathname,
     );
     hash(location.hash);
     select(i);
@@ -357,6 +367,7 @@ export function Recruiter() {
             </button>
             <nav>
               {tabs.map((s, i) => {
+                if (!s) return null;
                 const Icon = icons[i];
                 return (
                   <button
@@ -393,6 +404,7 @@ export function Recruiter() {
                     "STAFFING SCENARIOS",
                     "BEHIND THE PROJECT",
                     "DIGITAL TICKETS",
+                    "OPTIMISATION CHALLENGE",
                   ][tab]
                 }
               </div>
@@ -404,6 +416,7 @@ export function Recruiter() {
                     "Simulation lab",
                     "How QueueIQ works",
                     "Virtual queues",
+                    "Beat the AI",
                   ][tab]
                 }
               </h1>
@@ -417,6 +430,7 @@ export function Recruiter() {
                     "Test how many counters can meet a five-minute wait target within budget.",
                     "Tracking, measurement and validation.",
                     "Join from your phone or manage a line from the desk.",
+                    "Balance staffing costs and wait times against a simulation optimiser.",
                   ][tab]
                 }
               </p>
@@ -448,6 +462,8 @@ export function Recruiter() {
             <BrowserAI />
           ) : tab === 2 ? (
             <Lab />
+          ) : tab === 5 ? (
+            <Challenge />
           ) : tab === 4 ? (
             <React.Suspense fallback={<p>Loading queues…</p>}>
               <Queues key={fragment} />

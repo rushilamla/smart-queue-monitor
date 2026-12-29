@@ -1,0 +1,121 @@
+.ops,
+.arena {
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.ops form,
+.arena label {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0;
+  align-items: center;
+}
+.ops input,
+.arena select {
+  border: 1px solid #ccd6eb;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  cursor: auto;
+}
+.ops input {
+  flex: 1;
+  min-width: 0;
+}
+.ops button:not(.primary) {
+  font-size: 12px;
+  color: #254ebc;
+}
+.reply {
+  padding: 16px;
+  background: #edf4ff;
+  border-radius: 12px;
+}
+.reply small {
+  display: block;
+}
+.arena {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.arena .panel:last-child {
+  grid-column: 1/-1;
+}
+.arena p,
+.ops p {
+  line-height: 1.6;
+}
+.arena h3,
+.arena label {
+  margin-bottom: 18px;
+}
+.arena .duel {
+  background: #102344;
+  color: white;
+}
+.duel p {
+  color: #cfdaef;
+}
+.duel h3,
+.duel h2,
+.duel button {
+  color: #73e4c5;
+}
+.duel button:hover {
+  background: #244372;
+}
+.score {
+  border-top: 1px solid #345076;
+  padding-top: 14px;
+}
+.score h2 {
+  margin: 8px 0;
+}
+.outcomes {
+  display: flex;
+  overflow: hidden;
+  height: 8px;
+  border-radius: 6px;
+  background: #ff8c8c;
+}
+.outcomes i {
+  background: #73e4c5;
+}
+.outcomes i + i {
+  background: #ffcf71;
+}
+@media (max-width: 1400px) {
+  header .top .author {
+    display: none;
+  }
+  header nav {
+    gap: 2px;
+  }
+  header nav button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 1090px) {
+  header nav svg {
+    display: none;
+  }
+  header nav button {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 810px) {
+  .arena {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  header .top nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    height: auto;
+  }
+  header .top nav button {
+    height: 36px;
+  }
+}
