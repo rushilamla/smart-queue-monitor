@@ -1,18 +1,58 @@
 # QueueIQ
 
-[**Interactive product tour**](https://queueiq-rushil.vercel.app/#tour) · [Live AI](https://queueiq-rushil.vercel.app/#live) · [Operations](https://queueiq-rushil.vercel.app/#operations) · [Forecasts](https://queueiq-rushil.vercel.app/#forecasts) · [Beat the AI](https://queueiq-rushil.vercel.app/#challenge)
+**[Launch the live app](https://queueiq-rushil.vercel.app/) · [Watch the product tour](https://queueiq-rushil.vercel.app/#tour) · [Explore benchmarks](https://queueiq-rushil.vercel.app/#benchmarks)**
 
-Explore computer vision, digital tickets and staffing decisions from a browser. Start the interactive tour without an account or camera. Try local video inference or connect a private RTSP worker for site-level count monitoring.
+QueueIQ helps service teams decide when to open another counter. It tracks queues from video, forecasts arrivals and compares staffing plans under the same simulated demand. The interactive demo works without a camera or account.
 
-![QueueIQ operations demo](docs/screens/operations.jpg)
+[![QueueIQ tracking demo showing a simulated service desk, tracked visitors and queue metrics](docs/screens/monitor.jpg)](https://queueiq-rushil.vercel.app/#animated)
 
-[Case study](docs/CASE_STUDY.md) · [Architecture and deployment](docs/OPERATIONS.md) · [Benchmark protocol](docs/EVALUATION.md) · [Original Streamlit V1](https://smart-queue-monitor.streamlit.app/) · [V1 setup](docs/V1.md)
+## Try it in three minutes
 
-**Branch** queueiq-v2 · **Stage** deployed portfolio demonstration with simulated and recorded examples.
+1. **[Observe a queue](https://queueiq-rushil.vercel.app/)** — Pause the clinic replay, inspect track IDs and compare the waiting and service zones. Switch to the [animated scene](https://queueiq-rushil.vercel.app/#animated) to trigger a rush.
+2. **[Forecast the next hour](https://queueiq-rushil.vercel.app/#forecasts)** — Select 60 minutes and change the counter count. Check whether capacity covers the upper prediction range.
+3. **[Beat the AI](https://queueiq-rushil.vercel.app/#challenge)** — Choose a shift, staffing level and line policy. Your plan and the optimiser face the same 20 unseen simulated hours.
 
-## Start on Windows
+## Features
 
-Use Python 3.12, Node 22 and an existing Chrome installation for optional browser tests. Run these commands from the repository root on a fresh checkout.
+| Area | Capabilities |
+| --- | --- |
+| [Live AI](https://queueiq-rushil.vercel.app/#live) | Webcam and video uploads, browser-based YOLOX-Nano via ONNX Runtime Web, worker latency and frame-rate metrics, optional preview blur |
+| Tracking and measurement | Motion prediction, two-stage Hungarian assignment, short occlusion recovery, editable polygon zones, queue suggestions, four-point floor mapping and directional crossing counts |
+| Flow and congestion | Heatmaps, movement trails, per-track inspection, configurable alert thresholds and delays, acknowledgement, incident logs, CSV exports and possible walkaway detection |
+| [Forecasts](https://queueiq-rushil.vercel.app/#forecasts) | Local CSV training, 5/15/30/60-minute demand, individual waits, random forests, gradient boosting, time-based baselines, prediction ranges and backtests. Offline comparisons include XGBoost and LightGBM. |
+| [Simulation lab](https://queueiq-rushil.vercel.app/#lab) | Animated digital twin, historical calibration, shared or separate lines, demand surges, counter breaks, patience, walkouts, hourly budgets and staffing search over 30 paired trials |
+| [Operations centre](https://queueiq-rushil.vercel.app/#operations) | Multi-site camera registry, owner/operator/viewer roles, realtime count wall, stale-feed detection, threshold breaches, location filters and weekly CSV or printable PDF reports |
+| [Virtual queues](https://queueiq-rushil.vercel.app/#queues) | Practice desk, QR joining, digital tickets, estimated waits, staff calls, cancellation, opt-in open-tab alerts, shortest-wait recommendations and manual walk-in reconciliation |
+| Assistant and reports | On-device, read-only question matching with supporting metrics, guest saves, Supabase authentication, private cloud reports and linked comparisons across snapshots |
+| [Private deployment](docs/OPERATIONS.md) | Local YOLOv8n inference, two simultaneous inputs, [phone pairing over WebRTC](docs/PHONE.md), SQLite history and a Docker RTSP worker with revocable device keys, health checks and reconnect backoff |
+
+## Screenshots
+
+| [Demand forecasting](https://queueiq-rushil.vercel.app/#forecasts) | [Multi-site operations](https://queueiq-rushil.vercel.app/#operations) |
+| --- | --- |
+| ![Forecast horizons, capacity estimates and held-out model errors](docs/screens/forecast.jpg) | ![Simulated camera readings by site with capacity and reporting status](docs/screens/operations.jpg) |
+
+## Evaluation
+
+| Question | Result | Test conditions |
+| --- | --- | --- |
+| Did the tracker keep IDs more consistently? | ID switches fell from **44 to 20**. Matched detections rose from 2,510 to 3,021. | 24 synthetic sequences with 3,055 supplied detections |
+| How accurate were the counts? | Mean absolute error was **1.08 people** for saved YOLOv8n detections and **1.15** for browser YOLOX-Nano. | 13 provisionally reviewed frames from one clinic clip |
+| Did forecasting improve on a recent-rate baseline? | One-hour mean absolute error was **9.57 vs 21.13 arrivals**. | 72 held-out intervals from generated demand |
+
+These results describe the test inputs. Real-world identity accuracy, staffing savings and reductions in customer wait times still require an independent field study. See the [evaluation protocol](docs/EVALUATION.md) and [case study](docs/CASE_STUDY.md).
+
+## Architecture and privacy
+
+- **Browser** — React, TypeScript and Vite. Web Workers run inference and model training. Uploaded video and forecast CSVs stay in the browser. The clinic replay uses saved detections.
+- **Cloud** — Vercel serves the frontend. Supabase provides authentication, PostgreSQL, Realtime and private report storage. Sharing a webcam count sends only the selected counts.
+- **Private network** — FastAPI and OpenCV support local monitoring. The optional Docker worker reads RTSP on site and sends aggregate counts over HTTPS.
+
+Preview blur affects display only. Use authorised footage and review [security and retention](SECURITY.md) before connecting a camera.
+
+## Run locally
+
+For the private monitor, use Node.js 22 and Python 3.12. From the repository root on Windows, run the following in PowerShell.
 
 ```powershell
 python -m venv .venv
@@ -22,40 +62,19 @@ npm.cmd run build
 .\.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8719
 ```
 
-Open [the monitor](http://127.0.0.1:8719). On this computer the build and environment already exist. Double-click Start-QueueIQ.cmd for subsequent launches. On macOS or Linux use .venv/bin/python and npm. For development keep the API running and start npm run dev in another terminal.
+Open [localhost:8719](http://127.0.0.1:8719). On macOS or Linux, use `.venv/bin/python` and `npm`. The local API serves the sample video separately from the frontend. Keep it bound to loopback.
 
-The V2 server deliberately serves the sample separately from dist. Copying dist alone will not provide either video or inference. The committed detection replay is sufficient without rerunning inference. Regenerate with the environment's python engine.py, then rebuild. Changing media invalidates reference labels.
+For the public edition, configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in an untracked `.env.showcase.local` for your own Supabase project. Apply the [database migrations](supabase/migrations) in order. Never expose a service key in Vite variables. Run `npm run showcase` and deploy only `.local/queueiq-rushil`. See the [deployment and rollback guide](docs/OPERATIONS.md).
 
-## Checks
+## Tests and benchmarks
 
-```powershell
-npm.cmd run check
-npm.cmd run benchmark
-.\.venv\Scripts\python.exe -m unittest discover -s tests
-npm.cmd run smoke
-```
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | TypeScript tests for tracking, forecasts, simulation and database permissions |
+| `python -m unittest discover -s tests` | Python checks in the project environment |
+| `npm run benchmark` | Reproduce the clinic count evaluation |
+| `npm run benchmark:vision` and `npm run benchmark:forecast` | Run the [optional comparison suites](docs/EVALUATION.md) |
+| `npm run smoke` | Exercise the running local monitor in Chrome |
+| `node tests/showcase.mjs` | Verify the public build after `npm run showcase`. Requires Chrome and Python with OpenCV. |
 
-Smoke tests expect the running production server and Chrome. They use fake camera hardware, write screenshots in .local and process the sample as an upload. CI runs the build, unit checks and offline benchmark. Browser tests are local.
-
-## Scope
-
-The monitor uses motion-aware assignment and editable polygon zones. Live data stays in memory until you select Save session in Analytics. Saved metrics persist in the local SQLite database. Select Review to reopen a snapshot, download its duration CSV or delete it. Wait and service times require observable transitions. The simulator is an independent, seeded FIFO experiment. The wait estimator compares regression with a historical mean when enough completed visits exist. Simulation Lab shows 5, 15, 30 and 60 minute demand scenarios. The public Forecasts page trains on generated counts or a local CSV. Operations provides workspace-level camera management. Verify media and model rights before any public release.
-
-[Demo walkthrough](docs/DEMO.md) · [Implementation plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Evaluation](docs/EVALUATION.md) · [Privacy](SECURITY.md) · [Contributor guidance](AGENTS.md)
-**Additional controls** — Try queue suggestions in the zone editor, add a second local feed and compare shared versus separate lines with an hourly staffing budget. See [the walkthrough](docs/DEMO.md) for scope and assumptions.
-
-**Phone and facility tools** — See [phone pairing](docs/PHONE.md) for private Wi-Fi and HTTPS requirements. Both feeds support concave polygon zones. Simulation lab includes an animated schematic, customer patience and optional service-time import. The legacy rectangular zones remain available.
-
-## Recruiter demo
-
-[Launch QueueIQ](https://queueiq-rushil.vercel.app) · The public demo supports anonymous exploration, an optional signed-in workspace and private on-device inference. The tour video uses synthetic scenes only.
-
-Run npm.cmd run showcase then node tests/showcase.mjs. Only publish the verified .local/queueiq-rushil output directory to the dedicated queueiq-rushil Vercel project. Do not deploy the repository root. Verify the live site with node tests/showcase.mjs https://queueiq-rushil.vercel.app after a release. The static deployment is independent of GitHub pushes.
-
-## Live browser inference
-
-[Try Live AI](https://queueiq-rushil.vercel.app/#live) with a webcam or browser-decodable video. The first analysis loads about 15 MB of runtime and model files. No Python server or camera permissions are needed for files. Frames remain in the browser. Pause holds the stream open. Stop or leaving Live AI releases it. Reconfigure polygons for each view. The session keeps up to 1,500 samples and clears on seek.
-
-The public build includes the web-model directory and ONNX Runtime Web WASM assets. Keep web-model limited to the approved public model, licence notices, icon, generated walkthrough and deployment settings. The Chrome test uses Python with OpenCV to create a temporary fake camera fixture under .local from the existing sample. Set PYTHON to your venv interpreter if needed.
-
-**My reports** supports guest saves and Supabase email/password accounts. Signed-in users can save a summary and CSV to private storage or copy a browser report to the cloud. Device reports remain available to anyone using the same browser profile. Cloud reports contain no video. Use .env.showcase.local with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY for cloud builds. Never include service credentials in Vite variables. Run node tests/library.mjs to check guest reports. The two-account integration test uses scoped temporary accounts and must only run against the intended QueueIQ project.
+[Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Demo guide](docs/DEMO.md) · [Roadmap](docs/PLAN.md) · [Model credits](web-model/credits.txt) · [Original Streamlit app](https://smart-queue-monitor.streamlit.app/) · [V1 setup](docs/V1.md)
