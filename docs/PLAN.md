@@ -27,3 +27,4 @@ M2/M3/M5 update — experimental line suggestions, two-axis motion matching, two
 
 M2/M3/M5 update — concave polygon zones for each feed, temporary QR/WebRTC pairing and an animated service twin with abandonment are implemented locally. Browser verification used two simulated clients. Physical phone trust and LAN reachability remain unverified. Calibration imports one measured service mean, while demand remains synthetic. A real facility pilot and independent performance validation remain open.
 M7 public demo released at https://queueiq-rushil.vercel.app from 07adcc4. Anonymous desktop and mobile-size browser checks passed. The public tracking scene is synthetic. Real camera inference remains local.
+M3/M7 browser release ee70ab3 — live ONNX inference on the Vercel demo. Worker-based WASM, video, webcam and zones verified in Chrome. WebGPU and independent accuracy testing remain open.

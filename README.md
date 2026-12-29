@@ -45,3 +45,9 @@ The monitor uses short-term overlap tracking and rectangular zones. Live data st
 [Launch QueueIQ](https://queueiq-rushil.vercel.app) · Static, no sign-in. Vite showcase mode disables public-folder copying and runs the shared tracker against generated boxes. The local detection pipeline and camera tools remain private.
 
 Run npm.cmd run showcase then node tests/showcase.mjs. Only publish the verified .local/queueiq-rushil output directory to the dedicated queueiq-rushil Vercel project. Do not deploy the repository root. Verify the live site with node tests/showcase.mjs https://queueiq-rushil.vercel.app after a release. The static deployment is independent of GitHub pushes.
+
+## Live browser inference
+
+[Try Live AI](https://queueiq-rushil.vercel.app/#live) with a webcam or browser-decodable video. The first analysis loads about 15 MB of runtime and model files. No Python server or camera permissions are needed for files. Frames remain in the browser. Pause holds the stream open. Stop or leaving Live AI releases it. Reconfigure polygons for each view. The session keeps up to 1,500 samples and clears on seek.
+
+The public build includes the web-model directory and ONNX Runtime Web WASM assets. Keep web-model limited to the approved public model, licence notices, icon and deployment settings. The Chrome test uses Python with OpenCV to create a temporary fake camera fixture under .local from the existing sample. Set PYTHON to your venv interpreter if needed.
