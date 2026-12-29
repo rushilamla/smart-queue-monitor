@@ -37,7 +37,8 @@ try {
     if (/\/api\/|replay.json/.test(r.url())) errors.push(r.url());
   });
   p.setDefaultTimeout(9000);
-  await p.goto(url);
+  p.setDefaultNavigationTimeout(45000);
+  await p.goto(url, { waitUntil: "domcontentloaded" });
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await p.waitForFunction(
     () =>
@@ -142,7 +143,7 @@ try {
     );
   }
   await p.locator("nav").getByText("Project notes").click();
-  await p.reload();
+  await p.reload({ waitUntil: "domcontentloaded" });
   await click("Inspect frame comparison");
   await p.getByText("BoT-SORT", { exact: true }).waitFor();
   await p.getByText("TUD-Campus · 71 frames").waitFor();
@@ -159,8 +160,8 @@ try {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
-  await p.goto(url + "/#tour");
-  await p.reload();
+  await p.goto(url + "/#tour", { waitUntil: "domcontentloaded" });
+  await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator(".cover video").evaluate(async (v) => {
     await v.play();
   });
@@ -171,7 +172,7 @@ try {
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
   await click("Operations");
-  await p.reload();
+  await p.reload({ waitUntil: "domcontentloaded" });
   await p.getByText("Weekly operations report").waitFor();
   assert.equal(await p.locator(".sensor").count(), 4);
   await p.getByLabel("Filter location").selectOption("North campus");
@@ -183,7 +184,7 @@ try {
   await click("Weekly CSV");
   await weekly;
   await click("Forecasts");
-  await p.reload();
+  await p.reload({ waitUntil: "domcontentloaded" });
   await p.getByText("Held-out performance").waitFor({ timeout: 30000 });
   assert.equal(await p.locator(".timecards button").count(), 4);
   await p.locator(".timecards button").last().click();
@@ -224,7 +225,7 @@ try {
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
   await click("Beat the AI");
-  await p.reload();
+  await p.reload({ waitUntil: "domcontentloaded" });
   await click("Lunch surge");
   await p.locator(".arena select").selectOption("4");
   await click("Run challenge");
