@@ -305,6 +305,7 @@ export function Insights({
             ["Complete waits", data.visits],
             ["Median / p95 wait", sec(data.p50) + " / " + sec(data.p95)],
             ["Observed service exits", data.exits],
+            ["Possible walkaways", data.departures],
           ].map(([name, v]) => (
             <div className="row" key={name}>
               {name}
@@ -314,7 +315,8 @@ export function Insights({
           <p>
             Time-weighted through the playhead. Gaps over one second are
             excluded. IDs may change after occlusion. Occupancy does not measure
-            staff utilisation.
+            staff utilisation. Possible walkaways require 3s in queue followed
+            by 3s continuously seen outside both zones. People may return.
           </p>
         </section>
       </div>

@@ -63,6 +63,13 @@ try {
   await p.waitForSelector(".box, .problem", { timeout: 60000 });
   assert.equal(await p.locator(".problem").count(), 0);
   console.log("Video detections", await p.locator(".box").count());
+  await p.getByText(/analysed frames/).waitFor();
+  await click("Blur entire preview");
+  assert.equal(
+    await p.locator("video").evaluate((v) => getComputedStyle(v).filter),
+    "blur(20px)",
+  );
+  await click("Blur entire preview");
   await click("Pause");
   await click("Occupancy heatmap");
   await p.locator("summary").click();
@@ -130,6 +137,17 @@ try {
       tab,
     );
   }
+  await p.locator("nav").getByText("Project notes").click();
+  await p.reload();
+  await click("Inspect frame comparison");
+  await p.getByText("BoT-SORT").waitFor();
+  assert.equal(
+    await p.locator(".notes table").first().locator("tbody tr").count(),
+    13,
+  );
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
   await click("Beat the AI");
   await p.reload();
   await click("Lunch surge");

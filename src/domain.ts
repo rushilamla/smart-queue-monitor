@@ -44,7 +44,7 @@ function overlap(a: Box, b: Box) {
   return shared / (a[2] * a[3] + b[2] * b[3] - shared);
 }
 // Conservative short-term matching. Lost observations never count as departures.
-export function tracker(zones: Zone[]) {
+export function tracker(zones: Zone[], legacy = false) {
   let next = 1;
   const active = new Map<number, Track>();
   return ({ t, boxes }: Frame): Sample => {
@@ -55,7 +55,10 @@ export function tracker(zones: Zone[]) {
       services: number[] = [];
     const accepted: Box[] = [];
     for (const box of [...boxes].sort((a, b) => b[4] - a[4])) {
-      if (box[4] >= 0.35 && !accepted.some((p) => overlap(p, box) > 0.55))
+      if (
+        box[4] >= (legacy ? 0.35 : 0.22) &&
+        !accepted.some((p) => overlap(p, box) > 0.55)
+      )
         accepted.push(box);
     }
     for (const weak of [false, true]) {
@@ -67,13 +70,14 @@ export function tracker(zones: Zone[]) {
       const scores = candidates.map((box) =>
         pool.map((p) => {
           const predicted: Box = [...p.box];
-          const dt = Math.min(0.6, t - p.last);
+          const dt = Math.min(!legacy && p.hits >= 4 ? 1 : 0.6, t - p.last);
           predicted[0] += p.vx * dt;
           predicted[1] += p.vy * dt;
           const score = Math.max(
             overlap(predicted, box),
             0.7 * overlap(p.box, box),
           );
+          if (box[4] < 0.35 && (p.hits < 3 || score < 0.68)) return 0;
           return score > (weak ? 0.55 : 0.24) ? score : 0;
         }),
       );

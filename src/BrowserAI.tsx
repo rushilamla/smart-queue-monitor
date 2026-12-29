@@ -25,7 +25,7 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
     [time, tick] = useState(0),
     [playing, play] = useState(false),
     [aspect, ratio] = useState(16 / 9),
-    [ms, latency] = useState<number | null>(null),
+    [timings, latency] = useState<{ ms: number; t: number }[]>([]),
     [status, say] = useState("Loading YOLOX-Nano and ONNX Runtime…");
   const live = source.kind === "Webcam";
   useEffect(() => {
@@ -62,7 +62,7 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
       epoch++;
       last = -1;
       update([]);
-      latency(null);
+      latency([]);
     }
     function capture() {
       if (closed) return;
@@ -122,7 +122,7 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
       if (data.epoch === epoch) {
         const { t, boxes } = data;
         update((prev) => [...prev.slice(-1499), { t, boxes }]);
-        latency(data.ms);
+        latency((prev) => [...prev.slice(-59), { ms: data.ms, t }]);
         tick(v.currentTime);
         say("YOLOX-Nano · ONNX Runtime Web");
       }
@@ -174,6 +174,9 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
   }, [source]);
   const rows = useMemo(() => history.map(tracker(zones)), [history, zones]);
   const now = at(rows, time);
+  const ms = timings.map((r) => r.ms).sort((a, b) => a - b),
+    span = (timings.at(-1)?.t ?? 0) - (timings[0]?.t ?? 0);
+  const fps = span > 0 ? ((ms.length - 1) / span).toFixed(1) : "—";
   const model = useMemo(() => estimate(summarise(rows)), [rows]);
   const feed = {
     video,
@@ -220,7 +223,12 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
             rows.length ? now.serving : "—",
             "Teal zone",
           ],
-          [Timer, "Inference", ms === null ? "—" : ms + " ms", "Last frame"],
+          [
+            Timer,
+            "Inference",
+            ms.length ? ms[Math.ceil(ms.length / 2) - 1] + " ms" : "—",
+            "Median · " + ms.length + " samples",
+          ],
         ]}
       />
       <Insights source={live ? "Webcam" : "Video"} rows={rows} zones={zones}>
@@ -236,15 +244,21 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
             </div>
             <p role="status">{status}</p>
             <p>
+              {fps} analysed frames/s of video · P95 worker time{" "}
+              {ms.length ? ms[Math.ceil(ms.length * 0.95) - 1] + " ms" : "—"}
+            </p>
+            <p>
               <b>1. Set your zones</b>
               <br />
               Use the dashed square above the video. Draw the queue in amber and
-              the service area in teal. Press Apply.
+              the service area in teal. Try Suggest queue for a stationary line.
+              Review before applying.
             </p>
             <p>
               <b>2. Follow the tracks</b>
               <br />A person’s feet determine zone membership. Enable the flame
-              icon to see recent occupancy.
+              icon to see recent occupancy. The eye button blurs the whole
+              preview only.
             </p>
             <p>
               <b>3. Review results</b>

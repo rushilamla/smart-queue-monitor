@@ -1,4 +1,5 @@
 import { Library, ReportButton } from "./Library";
+import { Vision } from "./Vision";
 import { Clinic, Validation } from "./Clinic";
 import { BrowserAI } from "./BrowserAI";
 import "./queues.css";
@@ -285,6 +286,7 @@ function Demo({ open }: { open: () => void }) {
 function Notes() {
   return (
     <section className="card panel notes">
+      <Vision />
       <Validation />
       {[
         [
@@ -321,11 +323,13 @@ export function Recruiter() {
   const route = () =>
     queueEnabled && /^#(join\/|queues)/.test(location.hash)
       ? 4
-      : location.hash === "#challenge"
-        ? 5
-        : location.hash === "#live"
-          ? 1
-          : 0;
+      : location.hash === "#benchmarks"
+        ? 3
+        : location.hash === "#challenge"
+          ? 5
+          : location.hash === "#live"
+            ? 1
+            : 0;
   const [tab, select] = useState(route);
   const [fragment, hash] = useState(location.hash);
   useEffect(() => {
@@ -340,13 +344,15 @@ export function Recruiter() {
     history.replaceState(
       null,
       "",
-      i === 5
-        ? "#challenge"
-        : i === 1
-          ? "#live"
-          : i === 4
-            ? "#queues"
-            : location.pathname,
+      i === 3
+        ? "#benchmarks"
+        : i === 5
+          ? "#challenge"
+          : i === 1
+            ? "#live"
+            : i === 4
+              ? "#queues"
+              : location.pathname,
     );
     hash(location.hash);
     select(i);

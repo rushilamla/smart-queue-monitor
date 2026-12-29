@@ -15,6 +15,8 @@ export function insights(rows: Sample[], threshold: number, hold: number) {
     area = 0,
     busy = 0,
     above = 0;
+  let outside = new Map<number, { queued: number; exit?: number }>(),
+    departures = 0;
   const ids = new Set<number>(),
     waits: number[] = [],
     service: number[] = [];
@@ -36,7 +38,25 @@ export function insights(rows: Sample[], threshold: number, hold: number) {
         if (active) active.end = r.t;
       }
     }
-    for (const p of r.tracks) ids.add(p.id);
+    // Require continuous observations on both sides of the boundary.
+    const next: typeof outside = new Map();
+    for (const p of r.tracks) {
+      ids.add(p.id);
+      const prior =
+        prev && r.t > prev.t && r.t - prev.t <= 1
+          ? outside.get(p.id)
+          : undefined;
+      if (p.zone === 0)
+        next.set(p.id, {
+          queued: prior?.exit === undefined ? (prior?.queued ?? r.t) : r.t,
+        });
+      else if (p.zone === -1 && prior && prev.t - prior.queued >= 3) {
+        const exit = prior.exit ?? r.t;
+        if (r.t - exit >= 3) departures++;
+        else next.set(p.id, { queued: prior.queued, exit });
+      }
+    }
+    outside = next;
     waits.push(...r.waits);
     service.push(...r.services);
     if (r.waiting < threshold) {
@@ -61,6 +81,7 @@ export function insights(rows: Sample[], threshold: number, hold: number) {
     seconds,
     above,
     unique: ids.size,
+    departures,
     avg: seconds ? area / seconds : null,
     occupied: seconds ? (100 * busy) / seconds : null,
     visits: waits.length,

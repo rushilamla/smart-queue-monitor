@@ -7,6 +7,7 @@ import {
   Play,
   Scan,
   Flame,
+  EyeOff,
   SquareDashed,
   RotateCcw,
   Check,
@@ -229,6 +230,7 @@ export function Feed({
     live,
     props,
   } = feed;
+  const [blur, mask] = useState(false);
   const [boxes, show] = useState(true),
     [heat, burn] = useState(false),
     [edit, choose] = useState(-1);
@@ -261,6 +263,13 @@ export function Feed({
       <div className="bar">
         <h3>{source.name}</h3>
         <div className="tools">
+          <button
+            title="Blur entire preview"
+            aria-pressed={blur}
+            onClick={() => mask(!blur)}
+          >
+            <EyeOff />
+          </button>
           <button
             title="Tracking boxes"
             aria-pressed={boxes}
@@ -430,7 +439,14 @@ export function Feed({
           onPointerUp={() => (start.current = null)}
           onPointerCancel={() => (start.current = null)}
         >
-          <video ref={video} {...props} muted playsInline loop={replay} />
+          <video
+            ref={video}
+            {...props}
+            style={{ filter: blur ? "blur(20px)" : undefined }}
+            muted
+            playsInline
+            loop={replay}
+          />
           <svg
             viewBox="0 0 1000 1000"
             preserveAspectRatio="none"

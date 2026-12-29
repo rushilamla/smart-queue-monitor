@@ -23,6 +23,7 @@ export function snapshot(
       "Median wait (s)": d.p50 === null ? null : +d.p50.toFixed(1),
       "P95 wait (s)": d.p95 === null ? null : +d.p95.toFixed(1),
       "Observed exits": d.exits,
+      "Possible walkaways": d.departures,
       "Alert threshold": threshold,
       "Hold (s)": hold,
       Alerts: d.incidents.length,

@@ -38,3 +38,5 @@ M6 — guest digital tickets with QR links, staff calls and no-login practice de
 
 ### M5 / M6 · Public assistant and optimisation game
 Released browser-only intent matching with per-answer aggregate evidence for monitor windows, staffing trials and saved reports. The assistant cannot perform actions or query across accounts. The challenge compares budget-constrained FIFO and shortest-line staffing on identical simulated demand. Scenarios are illustrative and tuned for gameplay. Scores do not estimate performance on real shifts.
+
+M2 public release · Oriented queue suggestions, full-preview blur, motion recovery through short occlusions, possible walkaways, live inference telemetry and reproducible browser and tracker benchmarks. See docs/EVALUATION.md. Remaining work includes independent labelled multi-scene validation, floor calibration, DeepSORT comparison and verified abandonment outcomes.

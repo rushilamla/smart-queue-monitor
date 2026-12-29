@@ -8,6 +8,7 @@
     "check": "tsx --test tests/*.test.ts",
     "smoke": "node tests/smoke.mjs",
     "benchmark": "tsx tests/benchmark.ts",
+    "benchmark:vision": "node --import tsx tests/tracking.mjs && node --import tsx tests/browser-benchmark.mjs && prettier --write src/visionResults.ts",
     "showcase": "tsc --noEmit && vite build --mode showcase --config vite.showcase.js"
   },
   "dependencies": {

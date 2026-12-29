@@ -1,4 +1,4 @@
-import { conflict, contains } from "./geometry";
+import { conflict, contains, polygon, type Point } from "./geometry";
 import type { Sample, Zone, Track } from "./domain";
 const foot = ({ box: [x, y, w, h] }: Track) => [x + w / 2, y + h];
 // Suggest only. A stationary group can also be an audience or seated visitors.
@@ -56,15 +56,26 @@ export function discover(rows: Sample[], service: Zone): Zone | null {
         )
       )
         continue;
-      const xs = line.map((p) => p.x),
-        ys = line.map((p) => p.y);
-      const l = Math.max(0, Math.min(...xs) - 0.045),
-        t = Math.max(0, Math.min(...ys) - 0.05);
-      const r = Math.min(1, Math.max(...xs) + 0.045),
-        bottom = Math.min(1, Math.max(...ys) + 0.05);
-      if (conflict(service, [l, t, r - l, bottom - t])) continue;
+      // Fit an oriented corridor so a diagonal queue excludes bystanders.
+      const clamp = (v: number) => Math.max(0, Math.min(1, v));
+      const corner = (u: number, v: number): Point => [
+        clamp(a.x + (u * dx - v * dy) / d),
+        clamp(a.y + (u * dy + v * dx) / d),
+      ];
+      const candidate = polygon([
+        corner(-0.045, -0.05),
+        corner(d + 0.045, -0.05),
+        corner(d + 0.045, 0.05),
+        corner(-0.045, 0.05),
+      ]);
+      if (
+        !candidate ||
+        conflict(service, candidate) ||
+        line.some((p) => !contains(candidate, p.x, p.y))
+      )
+        continue;
       best = line.length;
-      zone = [l, t, r - l, bottom - t];
+      zone = candidate;
     }
   return zone;
 }

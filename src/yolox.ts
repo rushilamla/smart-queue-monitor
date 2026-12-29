@@ -26,7 +26,7 @@ export function decode(data: Float32Array, width: number, height: number) {
     for (let y = 0; y < n; y++)
       for (let x = 0; x < n; x++, offset += 85) {
         const confidence = data[offset + 4] * data[offset + 5];
-        if (!(confidence >= 0.35)) continue;
+        if (!(confidence >= 0.22)) continue;
         const cx = (x + data[offset]) * stride,
           cy = (y + data[offset + 1]) * stride,
           w = Math.exp(data[offset + 2]) * stride,
