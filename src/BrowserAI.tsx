@@ -1,3 +1,6 @@
+const PublishCount = React.lazy(() =>
+  import("./Enterprise").then((m) => ({ default: m.PublishCount })),
+);
 import { estimate, summarise } from "./estimate";
 import { Insights } from "./Insights";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -243,6 +246,11 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
               </button>
             </div>
             <p role="status">{status}</p>
+            {live && rows.length > 0 && import.meta.env.VITE_SUPABASE_URL && (
+              <React.Suspense fallback={null}>
+                <PublishCount waiting={now.waiting} serving={now.serving} />
+              </React.Suspense>
+            )}
             <p>
               {fps} analysed frames/s of video · P95 worker time{" "}
               {ms.length ? ms[Math.ceil(ms.length * 0.95) - 1] + " ms" : "—"}

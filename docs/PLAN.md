@@ -42,3 +42,15 @@ Released browser-only intent matching with per-answer aggregate evidence for mon
 M2 public release · Oriented queue suggestions, full-preview blur, motion recovery through short occlusions, possible walkaways, live inference telemetry and reproducible browser and tracker benchmarks. See docs/EVALUATION.md. Remaining work includes independent labelled multi-scene validation, floor calibration, DeepSORT comparison and verified abandonment outcomes.
 
 M4 prediction release · Browser forecasts at 5/15/30/60 minutes and individual served waits. Added random forests, gradient boosting, time-based baselines, four chronological blocks, empirical prediction intervals, local imports, exports and a capacity check. XGBoost/LightGBM comparisons run offline. Validation on consented physical queues remains open.
+
+## Operations and portfolio release
+
+M2 · Four-corner queue rectification and directional counting in Movement flow. Normalised floor coordinates assume a physical rectangle drawn in order. A 2.5% dead band reduces jitter. Disconnected paths are not joined.
+
+M3/M4 · Applied 20261230010000_operations.sql to the QueueIQ project. Vercel serves the UI and Supabase hosts the operations RPC and realtime change stream. Added owner, operator and viewer roles, location grouping, camera registration, manual and webcam readings, revocable edge keys, weekly summaries and stale-feed detection. Edge uses Docker and on-device YOLOX. The wall shows aggregate counts only. A 15-second poll backs up Realtime. First hosted test timed out at 12 seconds, subsequent checks passed. Verify delivery latency under sustained load before a pilot.
+
+M5/M6 · Hourly-history calibration, last-counter break, shortest estimated desk recommendation, opt-in open-tab notifications, manual verified overlap and linked report comparison. Staff reconciliation is an estimate. No automatic identity matching across channels.
+
+M7 · Published the interactive tour with a silent generated walkthrough and service-time presets. Added screenshots, case study, private edge instructions, rollback guidance and a health workflow. The GitHub schedule requires the workflow on the default branch. Test results are in EVALUATION.md.
+
+Remaining research and pilot work includes independently labelled real queues, camera installation, consent and retention approval, physical phone and network validation, measurement of costs under load and a signed-off field case study. DeepSORT, WebGPU, managed TURN and closed-browser push are not deployed. Redis remains conditional on load profiling. Additional venue recordings require rights-cleared media.

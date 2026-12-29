@@ -97,7 +97,7 @@
     padding-inline: 8px;
   }
 }
-@media (max-width: 1230px) {
+@media (max-width: 1360px) {
   header nav svg {
     display: none;
   }
@@ -106,7 +106,7 @@
     font-size: 11px;
   }
 }
-@media (max-width: 940px) {
+@media (max-width: 1000px) {
   header .top nav button:last-child:nth-child(7) {
     grid-column: 1/-1;
   }
@@ -122,10 +122,12 @@
     width: 100%;
     order: 3;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     height: auto;
   }
   header .top nav button {
-    height: 36px;
+    height: 40px;
+    white-space: normal;
+    line-height: 1.2;
   }
 }

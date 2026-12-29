@@ -43,6 +43,51 @@ function identity(id: string) {
   localStorage.setItem(key, value);
   return value;
 }
+function Reconcile({ waiting }: { waiting: number }) {
+  const [physical, count] = useState(0),
+    [matched, match] = useState(0);
+  return (
+    <details>
+      <summary>Reconcile walk-ins and tickets</summary>
+      <p>
+        Count people waiting in person, then confirm how many also hold a
+        waiting ticket. Exclude the person being served.
+      </p>
+      <label>
+        Physical queue
+        <input
+          type="number"
+          min={0}
+          max={1000}
+          value={physical}
+          onChange={(e) => {
+            count(Math.max(0, Math.floor(+e.target.value)));
+            match(0);
+          }}
+        />
+      </label>
+      <label>
+        Verified overlap
+        <input
+          type="number"
+          min={0}
+          max={Math.min(physical, waiting)}
+          value={matched}
+          onChange={(e) =>
+            match(
+              Math.min(
+                physical,
+                waiting,
+                Math.max(0, Math.floor(+e.target.value)),
+              ),
+            )
+          }
+        />
+      </label>
+      <p>Estimated unique waiting · {physical + waiting - matched}</p>
+    </details>
+  );
+}
 function Board({
   id,
   staff,
@@ -56,6 +101,8 @@ function Board({
     [busy, lock] = useState(false),
     [error, fail] = useState(""),
     [notice, say] = useState("");
+  const [notify, enable] = useState(false);
+  const notified = useRef<number | null>(null);
   const latest = useRef(0),
     pending = useRef(false);
   async function act(op = "status", expected?: number | null) {
@@ -91,7 +138,7 @@ function Board({
   }
   useEffect(() => {
     const poll = () => {
-      if (!document.hidden) void act();
+      if (!document.hidden || notify) void act();
     };
     poll();
     const timer = setInterval(poll, 5000);
@@ -101,11 +148,23 @@ function Board({
       latest.current++;
       document.removeEventListener("visibilitychange", poll);
     };
-  }, [id]);
+  }, [id, notify]);
   const s = status,
     active = s?.state === "waiting" || s?.state === "called";
   useEffect(() => {
     if (staff || !s) return;
+    if (notify && s.state === "called" && s.number !== notified.current) {
+      try {
+        new Notification("Your turn · " + token(s.number), {
+          body: "Please go to the service desk.",
+          tag: "queueiq-" + id,
+        });
+        notified.current = s.number;
+      } catch {
+        enable(false);
+        say("Notifications unavailable. Keep this tab visible.");
+      }
+    }
     const previous = document.title;
     if (s.state === "called") document.title = "Your turn · " + token(s.number);
     else if (s.state === "waiting")
@@ -113,7 +172,7 @@ function Board({
     return () => {
       document.title = previous;
     };
-  }, [s?.state, s?.ahead, s?.number]);
+  }, [s?.state, s?.ahead, s?.number, notify]);
   const ahead = s?.ahead ?? s?.waiting ?? 0;
   const minutes = (ahead + (s?.current ? 1 : 0)) * (s?.minutes ?? 0);
   return (
@@ -178,6 +237,7 @@ function Board({
                     {s.accepting ? "Pause joining" : "Open joining"}
                   </button>
                 </div>
+                <Reconcile key={s.waiting} waiting={s.waiting} />
                 <div className="tokenList">
                   {s.line?.map((n) => (
                     <b key={n}>{token(n)}</b>
@@ -262,6 +322,20 @@ function Board({
                     Estimated wait<b>{minutes} min</b>
                   </div>
                 )}
+                {s.state === "waiting" && "Notification" in window && (
+                  <button
+                    onClick={async () => {
+                      if (notify) enable(false);
+                      else if (
+                        (await Notification.requestPermission()) === "granted"
+                      )
+                        enable(true);
+                      else say("Notifications blocked. Keep this tab visible.");
+                    }}
+                  >
+                    {notify ? "Disable tab alerts" : "Notify when called"}
+                  </button>
+                )}
                 {s.state === "waiting" && (
                   <button
                     disabled={busy}
@@ -277,8 +351,10 @@ function Board({
               </>
             )}
             <p>
-              Updates every 5 seconds while visible. Estimates use {s.minutes}{" "}
-              min per visitor, including a full slot for the current service.
+              Updates every 5 seconds while visible. Optional tab alerts need an
+              open browser and background updates may be delayed. Estimates use{" "}
+              {s.minutes} min per visitor, including a full slot for the current
+              service.
             </p>
           </section>
           {staff ? (
@@ -399,6 +475,7 @@ function Practice() {
 export function Queues() {
   const [uid, auth] = useState<string>(),
     [desks, list] = useState<Desk[]>([]),
+    [best, recommend] = useState<Status>(),
     [selected, view] = useState(""),
     [error, fail] = useState(""),
     [busy, lock] = useState(false);
@@ -413,11 +490,30 @@ export function Queues() {
   useEffect(() => {
     let alive = true;
     list([]);
+    recommend(undefined);
     fail("");
     if (uid && !selected && !join)
       call("list")
         .then((r) => {
-          if (alive) list(r);
+          if (alive) {
+            list(r);
+            const eta = (s: Status) =>
+              (s.waiting + Number(!!s.current)) * s.minutes;
+            void Promise.all(
+              r
+                .filter((d: Desk) => d.accepting)
+                .map((d: Desk) => call("status", { q: d.id })),
+            )
+              .then((rows) => {
+                if (alive)
+                  recommend(
+                    rows
+                      .filter((s) => s.accepting && s.waiting < 100)
+                      .sort((a, b) => eta(a) - eta(b))[0],
+                  );
+              })
+              .catch(() => {});
+          }
         })
         .catch((e) => {
           if (alive) fail(err(e));
@@ -503,6 +599,12 @@ export function Queues() {
         </section>
         <section className="card panel desk">
           <h3>{uid ? "Your queues" : "Joining as a visitor?"}</h3>
+          {uid && best && desks.length > 1 && (
+            <button onClick={() => view(best.id)}>
+              Shortest estimated wait at refresh · {best.title} ·{" "}
+              {(best.waiting + Number(!!best.current)) * best.minutes} min
+            </button>
+          )}
           {uid ? (
             desks.length ? (
               desks.map((d) => (

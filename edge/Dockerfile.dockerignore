@@ -1,0 +1,7 @@
+**
+!edge/
+!edge/agent.py
+!web-model/
+!web-model/yolox_nano.onnx
+!web-model/YOLOX-LICENSE.txt
+!web-model/credits.txt

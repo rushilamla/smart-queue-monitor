@@ -1,11 +1,12 @@
 import { Library, ReportButton } from "./Library";
+import { Tour } from "./Tour";
 import { Vision } from "./Vision";
 import { Clinic, Validation } from "./Clinic";
 import { BrowserAI } from "./BrowserAI";
 import "./queues.css";
 import { Challenge } from "./Challenge";
 import { Forecast } from "./ForecastLab";
-import { ChartSpline, Trophy, Ticket, Camera } from "lucide-react";
+import { Building2, ChartSpline, Trophy, Ticket, Camera } from "lucide-react";
 import { Insights } from "./Insights";
 import React, { useState, useMemo, useEffect } from "react";
 import {
@@ -26,6 +27,9 @@ import { Analytics, Lab, Metrics, Chart } from "./main";
 import "./showcase.css";
 
 const queueEnabled = !!import.meta.env.VITE_SUPABASE_URL;
+const Enterprise = React.lazy(() =>
+  import("./Enterprise").then((m) => ({ default: m.Enterprise })),
+);
 const Queues = React.lazy(() =>
   import("./Queues").then((m) => ({ default: m.Queues })),
 );
@@ -37,6 +41,7 @@ const tabs = [
   queueEnabled ? "Queues" : null,
   "Beat the AI",
   "Forecasts",
+  queueEnabled ? "Operations" : null,
 ];
 const icons = [
   MonitorPlay,
@@ -46,8 +51,9 @@ const icons = [
   Ticket,
   Trophy,
   ChartSpline,
+  Building2,
 ];
-function makeRun(gap: number) {
+function makeRun(gap: number, cycle = 10) {
   const step = tracker([
     [0.18, 0.56, 0.58, 0.22],
     [0.76, 0.56, 0.15, 0.22],
@@ -60,7 +66,7 @@ function makeRun(gap: number) {
     let front = 1.2;
     const boxes: Box[] = [];
     people.forEach((v, i) => {
-      const exit = t >= i * 10 + 16;
+      const exit = t >= i * cycle + 16;
       const x = Math.min(v + 0.012, exit ? 1.2 : Math.min(0.837, front - 0.09));
       people[i] = x;
       front = x;
@@ -185,7 +191,8 @@ function Demo({ open }: { open: () => void }) {
   const [gap, set] = useState(7),
     [index, tick] = useState(452),
     [playing, play] = useState(true);
-  const rows = useMemo(() => makeRun(gap), [gap]);
+  const [cycle, serve] = useState(10);
+  const rows = useMemo(() => makeRun(gap, cycle), [gap, cycle]);
   useEffect(() => {
     if (!playing) return;
     const id = setInterval(() => tick((i) => (i + 2) % 1201), 100);
@@ -221,7 +228,24 @@ function Demo({ open }: { open: () => void }) {
         <div className="grid showgrid">
           <section className="card feed">
             <div className="bar">
-              <h3>Service desk</h3>
+              <select
+                aria-label="Synthetic service scenario"
+                value={cycle}
+                onChange={(e) => serve(+e.target.value)}
+              >
+                {[
+                  "Market",
+                  "Airport",
+                  "Clinic",
+                  "Canteen",
+                  "Bank",
+                  "Station",
+                ].map((name, i) => (
+                  <option key={name} value={8 + i}>
+                    {name} · {8 + i}s
+                  </option>
+                ))}
+              </select>
               <select
                 aria-label="Arrival pattern"
                 value={gap}
@@ -329,23 +353,30 @@ function Notes() {
   );
 }
 export function Recruiter() {
-  const [real, show] = useState(true);
+  const [real, show] = useState(location.hash !== "#animated");
   const route = () =>
     queueEnabled && /^#(join\/|queues)/.test(location.hash)
       ? 4
-      : location.hash === "#forecasts"
-        ? 6
-        : location.hash === "#benchmarks"
-          ? 3
-          : location.hash === "#challenge"
-            ? 5
-            : location.hash === "#live"
-              ? 1
-              : 0;
+      : queueEnabled && location.hash === "#operations"
+        ? 7
+        : location.hash === "#tour"
+          ? 8
+          : location.hash === "#lab"
+            ? 2
+            : location.hash === "#forecasts"
+              ? 6
+              : location.hash === "#benchmarks"
+                ? 3
+                : location.hash === "#challenge"
+                  ? 5
+                  : location.hash === "#live"
+                    ? 1
+                    : 0;
   const [tab, select] = useState(route);
   const [fragment, hash] = useState(location.hash);
   useEffect(() => {
     function change() {
+      if (location.hash === "#animated") show(false);
       hash(location.hash);
       select(route());
     }
@@ -356,17 +387,23 @@ export function Recruiter() {
     history.replaceState(
       null,
       "",
-      i === 6
-        ? "#forecasts"
-        : i === 3
-          ? "#benchmarks"
-          : i === 5
-            ? "#challenge"
-            : i === 1
-              ? "#live"
-              : i === 4
-                ? "#queues"
-                : location.pathname,
+      i === 8
+        ? "#tour"
+        : i === 7
+          ? "#operations"
+          : i === 2
+            ? "#lab"
+            : i === 6
+              ? "#forecasts"
+              : i === 3
+                ? "#benchmarks"
+                : i === 5
+                  ? "#challenge"
+                  : i === 1
+                    ? "#live"
+                    : i === 4
+                      ? "#queues"
+                      : location.pathname,
     );
     hash(location.hash);
     select(i);
@@ -413,90 +450,111 @@ export function Recruiter() {
           </div>
         </header>
         <main className="wrap">
-          <div className="heading">
-            <div>
-              <div className="eyebrow">
-                <i />
-                {
-                  [
-                    real ? "RECORDED TRACKING DEMO" : "SYNTHETIC TRACKING DEMO",
-                    "ON-DEVICE PERSON DETECTION",
-                    "STAFFING SCENARIOS",
-                    "BEHIND THE PROJECT",
-                    "DIGITAL TICKETS",
-                    "OPTIMISATION CHALLENGE",
-                    "PREDICTIVE ML",
-                  ][tab]
-                }
-              </div>
-              <h1>
-                {
-                  [
-                    "Queue monitor",
-                    "Live AI monitor",
-                    "Simulation lab",
-                    "How QueueIQ works",
-                    "Virtual queues",
-                    "Beat the AI",
-                    "Demand & wait forecasts",
-                  ][tab]
-                }
-              </h1>
-              <p>
-                {
-                  [
-                    real
-                      ? "Watch a reception queue, inspect track IDs or try your own video."
-                      : "Change the arrival rate to see a line form. Follow each ID from entry to service.",
-                    "Analyse your own video or webcam with YOLOX-Nano in this browser.",
-                    "Test how many counters can meet a five-minute wait target within budget.",
-                    "Tracking, measurement and validation.",
-                    "Join from your phone or manage a line from the desk.",
-                    "Balance staffing costs and wait times against a simulation optimiser.",
-                    "Train and evaluate models in your browser using sample data or your own history.",
-                  ][tab]
-                }
-              </p>
-            </div>
-            {tab === 0 && (
-              <button className="primary" onClick={() => go(1)}>
-                <Camera />
-                Try live AI
-              </button>
-            )}
-          </div>
-          {tab === 0 ? (
+          {tab === 8 ? (
+            <Tour go={go} />
+          ) : (
             <>
-              <div className="compare">
-                <button aria-pressed={real} onClick={() => show(true)}>
-                  Clinic video
-                </button>
-                <button aria-pressed={!real} onClick={() => show(false)}>
-                  Animated scene
-                </button>
+              <div className="heading">
+                <div>
+                  <div className="eyebrow">
+                    <i />
+                    {
+                      [
+                        real
+                          ? "RECORDED TRACKING DEMO"
+                          : "SYNTHETIC TRACKING DEMO",
+                        "ON-DEVICE PERSON DETECTION",
+                        "STAFFING SCENARIOS",
+                        "BEHIND THE PROJECT",
+                        "DIGITAL TICKETS",
+                        "OPTIMISATION CHALLENGE",
+                        "PREDICTIVE ML",
+                        "MULTI-SITE OPERATIONS",
+                      ][tab]
+                    }
+                  </div>
+                  <h1>
+                    {
+                      [
+                        "Queue monitor",
+                        "Live AI monitor",
+                        "Simulation lab",
+                        "How QueueIQ works",
+                        "Virtual queues",
+                        "Beat the AI",
+                        "Demand & wait forecasts",
+                        "Operations centre",
+                      ][tab]
+                    }
+                  </h1>
+                  <p>
+                    {
+                      [
+                        real
+                          ? "Watch a reception queue, inspect track IDs or try your own video."
+                          : "Change the arrival rate to see a line form. Follow each ID from entry to service.",
+                        "Analyse your own video or webcam with YOLOX-Nano in this browser.",
+                        "Test how many counters can meet a five-minute wait target within budget.",
+                        "Tracking, measurement and validation.",
+                        "Join from your phone or manage a line from the desk.",
+                        "Balance staffing costs and wait times against a simulation optimiser.",
+                        "Train and evaluate models in your browser using sample data or your own history.",
+                        "Monitor queue capacity across sites, compare performance and manage your team.",
+                      ][tab]
+                    }
+                  </p>
+                </div>
+                {tab === 0 && (
+                  <div className="bar">
+                    <button onClick={() => go(8)}>
+                      Product tour <ArrowRight />
+                    </button>
+                    <button className="primary" onClick={() => go(1)}>
+                      <Camera />
+                      Try live AI
+                    </button>
+                  </div>
+                )}
               </div>
-              {real ? (
-                <Clinic open={() => go(2)} />
+              {tab === 0 ? (
+                <>
+                  <div className="compare">
+                    <button aria-pressed={real} onClick={() => show(true)}>
+                      Clinic video
+                    </button>
+                    <button aria-pressed={!real} onClick={() => show(false)}>
+                      Animated scene
+                    </button>
+                  </div>
+                  {real ? (
+                    <Clinic open={() => go(2)} />
+                  ) : (
+                    <Demo open={() => go(2)} />
+                  )}
+                </>
+              ) : tab === 1 ? (
+                <BrowserAI />
+              ) : tab === 2 ? (
+                <Lab />
+              ) : tab === 7 ? (
+                <React.Suspense fallback={<p>Connecting…</p>}>
+                  <Enterprise />
+                </React.Suspense>
+              ) : tab === 6 ? (
+                <Forecast />
+              ) : tab === 5 ? (
+                <Challenge />
+              ) : tab === 4 ? (
+                <React.Suspense fallback={<p>Loading queues…</p>}>
+                  <Queues key={fragment} />
+                </React.Suspense>
               ) : (
-                <Demo open={() => go(2)} />
+                <Notes />
               )}
             </>
-          ) : tab === 1 ? (
-            <BrowserAI />
-          ) : tab === 2 ? (
-            <Lab />
-          ) : tab === 6 ? (
-            <Forecast />
-          ) : tab === 5 ? (
-            <Challenge />
-          ) : tab === 4 ? (
-            <React.Suspense fallback={<p>Loading queues…</p>}>
-              <Queues key={fragment} />
-            </React.Suspense>
-          ) : (
-            <Notes />
           )}
           <footer>
+            <button onClick={() => go(8)}>Product tour</button>
             QueueIQ · Interactive demo{" "}
             <button onClick={() => go(3)}>
               Project notes <ArrowRight />

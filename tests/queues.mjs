@@ -30,7 +30,7 @@ try {
     users.push({ email, password, id: data.user.id });
   }
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  p.setDefaultTimeout(12000);
+  p.setDefaultTimeout(24000);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await p.goto(process.argv[2] || "http://127.0.0.1:8795", {
     waitUntil: "domcontentloaded",
@@ -43,6 +43,43 @@ try {
   await p.getByText("Signed in.").waitFor();
   await click("Close reports");
 
+  await click("Operations");
+  await p.getByLabel("Location", { exact: true }).fill("North");
+  await p.getByLabel("Camera name").fill("Reception");
+  await click("Register camera");
+  await p.locator(".sensor summary").click();
+  await click("Pair edge");
+  const config = Object.fromEntries(
+    (await p.locator(".enterprise textarea").inputValue())
+      .split("\n")
+      .map((s) => s.split("=")),
+  );
+  await click("Hide key");
+  const device = createClient(url, pub, options);
+  await p.getByText(/Realtime connected/).waitFor();
+  const sent = await device.rpc("queueiq_ops", {
+    action: "edge",
+    args: {
+      camera: config.CAMERA,
+      key: config.DEVICE_KEY,
+      waiting: 8,
+      serving: 2,
+    },
+  });
+  assert.ok(!sent.error);
+  await p
+    .getByText("At capacity", { exact: true })
+    .waitFor()
+    .catch(async (e) => {
+      console.log(await p.locator(".sensor").first().innerText());
+      throw e;
+    });
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await p.getByLabel("Account ID", { exact: true }).fill(users[1].id);
+  await click("Grant access");
+  await p.getByText(/· viewer/).waitFor();
   await click("Queues");
   await p.getByLabel("Queue name").fill("Demo reception");
   await click("Create queue");
@@ -56,6 +93,20 @@ try {
     password: users[1].password,
   });
   assert.ok(!login.error);
+  const shared = await other.rpc("queueiq_ops", {
+    action: "read",
+    args: { team: users[0].id },
+  });
+  assert.equal(shared.data?.cameras[0].waiting, 8);
+  assert.ok(
+    (
+      await other.rpc("queueiq_ops", {
+        action: "remove",
+        args: { team: users[0].id, camera: config.CAMERA },
+      })
+    ).error,
+  );
+  console.log("Verified hosted counts, realtime delivery and viewer isolation");
   assert.ok((await other.rpc("queueiq_line", { op: "pause", q })).error);
   const a = await browser.newPage({ viewport: { width: 375, height: 812 } });
   const b = await browser.newPage();

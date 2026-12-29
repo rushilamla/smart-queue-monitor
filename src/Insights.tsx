@@ -1,3 +1,4 @@
+import { FloorView } from "./FloorView";
 import { Assistant } from "./Assistant";
 import { SaveReport } from "./Library";
 import { snapshot, type Draft } from "./reports";
@@ -160,6 +161,10 @@ function Flow({ rows, zones }: { rows: Sample[]; zones: Zone[] }) {
         Arrows show movement in the camera view. Dots mark last positions. Amber
         outlines the queue and teal marks service.
       </p>
+      <FloorView
+        zone={zones[0]}
+        tracks={segments.filter((s) => !chosen || s.id === chosen)}
+      />
     </section>
   );
 }

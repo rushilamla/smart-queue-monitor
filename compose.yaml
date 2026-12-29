@@ -1,0 +1,19 @@
+services:
+  edge:
+    build:
+      context: .
+      dockerfile: edge/Dockerfile
+    env_file: .local/edge.env
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 2
+    logging:
+      options:
+        max-size: "5m"
+        max-file: "2"

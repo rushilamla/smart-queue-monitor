@@ -1,3 +1,4 @@
+import { Comparison } from "./Comparison";
 import { Assistant } from "./Assistant";
 import React, {
   useState,
@@ -378,8 +379,9 @@ export function Library({ children }: { children: React.ReactNode }) {
                   : "No saved reports yet. Use Save report on a monitor or in Simulation lab."}
               </p>
             )}
+            <Comparison items={items} />
             {items.map((r) => (
-              <details key={r.id}>
+              <details id={"report-" + r.id} key={r.id}>
                 <summary>{r.title}</summary>
                 <p>
                   {r.source} · {new Date(r.created_at).toLocaleString()}

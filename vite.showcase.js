@@ -24,7 +24,11 @@ export default {
             file,
             (await readFile(file, "utf8")).replace(
               "connect-src 'self' blob:;",
-              "connect-src 'self' blob: " + endpoint + ";",
+              "connect-src 'self' blob: " +
+                endpoint +
+                " " +
+                endpoint.replace("https:", "wss:") +
+                ";",
             ),
           );
         }

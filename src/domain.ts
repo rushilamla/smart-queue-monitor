@@ -155,6 +155,7 @@ export function simulate(
   rush = false,
   separate = false,
   patience = Infinity,
+  closure = false,
 ) {
   const lanes = Array.from({ length: n }, () => [] as number[]);
   // FIFO service. Paired runs consume exactly two draws for each customer.
@@ -176,9 +177,17 @@ export function simulate(
       if (separate)
         for (const lane of lanes)
           while (lane.length && lane[0] <= s) lane.shift();
-      const sizes = separate ? lanes.map((q) => q.length) : free;
+      const reopening = (v: number, i: number) =>
+        closure && i === n - 1 && v >= 1200 && v < 1800 ? 1800 : v;
+      const sizes = separate
+        ? lanes.map((q, i) =>
+            n > 1 && reopening(s, i) > s ? Infinity : q.length,
+          )
+        : closure
+          ? free.map((v, i) => reopening(Math.max(s, v), i))
+          : free;
       const lane = sizes.indexOf(Math.min(...sizes)),
-        scheduled = Math.max(s, free[lane]),
+        scheduled = reopening(Math.max(s, free[lane]), lane),
         left = scheduled > s + patience,
         start = left ? s + patience : scheduled;
       const serviceTime = duration * (0.5 + random());

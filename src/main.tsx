@@ -7,6 +7,7 @@ import { staffing } from "./staffing";
 import { benchmark } from "./benchmark";
 import { Secondary } from "./Secondary";
 import { History } from "./History";
+import { HistoryInput } from "./HistoryInput";
 import { Assistant } from "./Assistant";
 import { SaveReport } from "./Library";
 import { Insights } from "./Insights";
@@ -605,6 +606,7 @@ export function Lab() {
     [rush, U] = useState(false),
     [minute, M] = useState(30),
     [speed, pace] = useState(15),
+    [closed, closeLast] = useState(false),
     [limit, setLimit] = useState(0),
     [playing, play] = useState(true);
   const patience = limit ? limit * 60 : Infinity;
@@ -626,8 +628,9 @@ export function Lab() {
   );
   const a = runs[base - 1],
     b = useMemo(
-      () => simulate(rate, service, proposed, 42, rush, separate, patience),
-      [rate, service, proposed, rush, separate, patience],
+      () =>
+        simulate(rate, service, proposed, 42, rush, separate, patience, closed),
+      [rate, service, proposed, rush, separate, patience, closed],
     ),
     trials = useMemo(
       () =>
@@ -641,26 +644,28 @@ export function Lab() {
               rush,
               separate,
               patience,
+              closed,
             );
             return { p95, series };
           }),
         ),
-      [rate, service, rush, separate, patience],
+      [rate, service, rush, separate, patience, closed],
     ),
     baselineTrials = useMemo(
       () =>
-        separate
+        separate || closed
           ? Array.from({ length: 30 }, (_, i) =>
               simulate(rate, service, base, 42 + i, rush, false, patience),
             )
           : trials[base - 1],
-      [separate, rate, service, base, rush, trials, patience],
+      [separate, closed, rate, service, base, rush, trials, patience],
     ),
     plan = staffing(trials, cost, budget),
     target = plan.best?.counters,
     chosen = plan.rates[proposed - 1];
   const scenario = {
     Budget: budget,
+    "Counter break (minutes)": closed ? 10 : 0,
     Recommended: target ?? null,
     "Arrivals per hour": rate,
     "Mean service (s)": service,
@@ -725,6 +730,22 @@ export function Lab() {
             </label>
           ))}
           {import.meta.env.MODE !== "showcase" && <Calibration apply={S} />}
+          <HistoryInput
+            apply={(a, b, c) => {
+              R(a);
+              S(b);
+              setLimit(c);
+              U(false);
+            }}
+          />
+          <label>
+            <input
+              type="checkbox"
+              checked={closed}
+              onChange={(e) => closeLast(e.target.checked)}
+            />
+            Last proposed counter takes no new starts in minutes 20–29
+          </label>
           <label>
             Leave after{" "}
             <select
@@ -732,11 +753,13 @@ export function Lab() {
               value={limit}
               onChange={(e) => setLimit(+e.target.value)}
             >
-              {[0, 2, 5, 10, 15, 30].map((v) => (
-                <option value={v} key={v}>
-                  {v ? v + " minutes" : "No limit"}
-                </option>
-              ))}
+              {Array.from(new Set([0, 2, 5, 10, 15, 30, limit]))
+                .sort((a, b) => a - b)
+                .map((v) => (
+                  <option value={v} key={v}>
+                    {v ? v + " minutes" : "No limit"}
+                  </option>
+                ))}
             </select>
           </label>
           <small>
@@ -773,6 +796,7 @@ export function Lab() {
               U(false);
               split(false);
               setLimit(0);
+              closeLast(false);
               pace(15);
               setCost(150);
               setBudget(1200);

@@ -49,6 +49,9 @@ try {
   await click("Pause");
   await p.locator(".flowmap circle").first().waitFor();
   await p.getByLabel("Trail duration").selectOption("5");
+  await click("Open floor view");
+  await p.getByText(/Left to right/).waitFor();
+  await click("Close floor view");
   await p.getByLabel("Focus track").selectOption({ index: 1 });
   assert.ok((await p.locator(".flowmap circle").count()) >= 1);
   await click("Peak queue");
@@ -149,6 +152,29 @@ try {
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
+  await p.goto(url + "/#tour");
+  await p.reload();
+  await p.locator(".cover video").evaluate(async (v) => {
+    await v.play();
+  });
+  await p.waitForFunction(
+    () => document.querySelector(".cover video")?.currentTime > 0.1,
+  );
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await click("Operations");
+  await p.reload();
+  await p.getByText("Weekly operations report").waitFor();
+  assert.equal(await p.locator(".sensor").count(), 4);
+  await p.getByLabel("Filter location").selectOption("North campus");
+  assert.equal(await p.locator(".sensor").count(), 2);
+  assert.ok(
+    await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  const weekly = p.waitForEvent("download");
+  await click("Weekly CSV");
+  await weekly;
   await click("Forecasts");
   await p.reload();
   await p.getByText("Held-out performance").waitFor({ timeout: 30000 });
