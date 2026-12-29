@@ -223,7 +223,7 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
           [Timer, "Inference", ms === null ? "—" : ms + " ms", "Last frame"],
         ]}
       />
-      <Insights rows={rows} zones={zones}>
+      <Insights source={live ? "Webcam" : "Video"} rows={rows} zones={zones}>
         <div className="grid">
           <Feed {...{ feed, source, zones, save }} />
           <section className="card panel aiPanel">

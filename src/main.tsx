@@ -7,6 +7,7 @@ import { staffing } from "./staffing";
 import { benchmark } from "./benchmark";
 import { Secondary } from "./Secondary";
 import { History } from "./History";
+import { SaveReport } from "./Library";
 import { Insights } from "./Insights";
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -671,6 +672,26 @@ export function Lab() {
         <section className="card panel">
           <div className="bar">
             <h3>Scenario controls</h3>
+            <SaveReport
+              make={() => ({
+                source: "Simulation",
+                summary: {
+                  "Arrivals per hour": rate,
+                  "Mean service (s)": service,
+                  "Baseline counters": base,
+                  "Proposed counters": proposed,
+                  "Baseline wait (s)": Math.round(a.avg),
+                  "Proposed wait (s)": Math.round(b.avg),
+                  Completed: b.done,
+                  "Hourly cost": chosen.spend,
+                  "Target hits out of 30": chosen.hits,
+                },
+                csv: [
+                  "minute,baseline_queue,proposed_queue",
+                  ...a.series.map((n, i) => [i, n, b.series[i]].join(",")),
+                ].join("\n"),
+              })}
+            />
             <SlidersHorizontal />
           </div>
           {(

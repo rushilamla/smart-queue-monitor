@@ -1,3 +1,5 @@
+import { SaveReport } from "./Library";
+import { snapshot, type Draft } from "./reports";
 import React, { useId, useMemo, useState } from "react";
 import {
   Bell,
@@ -166,11 +168,13 @@ export function Insights({
   zones,
   children,
   initial = 3,
+  source = "Clinic",
 }: {
   rows: Sample[];
   zones: Zone[];
   children: React.ReactNode;
   initial?: number;
+  source?: Draft["source"];
 }) {
   const [threshold, limit] = useState(initial),
     [hold, delay] = useState(3),
@@ -305,6 +309,10 @@ export function Insights({
       <section className="card panel archive incident">
         <div className="bar">
           <h3>Congestion log · {incidents.length}</h3>
+          <SaveReport
+            disabled={!rows.length}
+            make={() => snapshot(rows, source, threshold, hold)}
+          />
           <button disabled={!incidents.length} onClick={exportLog}>
             <Download />
             Incident CSV

@@ -6,7 +6,26 @@ export default {
     {
       name: "public-title",
       async writeBundle({ dir }) {
-        const { copyFile } = await import("node:fs/promises");
+        const { copyFile, readFile, writeFile } =
+          await import("node:fs/promises");
+        const endpoint = process.env.VITE_SUPABASE_URL;
+        if (endpoint) {
+          if (
+            !/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(endpoint) ||
+            !process.env.VITE_SUPABASE_PUBLISHABLE_KEY?.startsWith(
+              "sb_publishable_",
+            )
+          )
+            throw Error("Use a Supabase URL and browser publishable key");
+          const file = dir + "/vercel.json";
+          await writeFile(
+            file,
+            (await readFile(file, "utf8")).replace(
+              "connect-src 'self' blob:;",
+              "connect-src 'self' blob: " + endpoint + ";",
+            ),
+          );
+        }
         await copyFile("public/replay.json", dir + "/clinic-tracks.json");
         await copyFile(
           "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",

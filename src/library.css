@@ -1,0 +1,64 @@
+.myReports {
+  color: white;
+  font-size: 13px;
+}
+.library {
+  width: min(94%, 520px);
+  max-height: 85vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.library form {
+  margin: 20px 0;
+}
+.library label {
+  display: block;
+  font-weight: 600;
+}
+.library input {
+  display: block;
+  width: 100%;
+  margin: 7px 0 18px;
+  padding: 12px;
+  border: 1px solid #ced9e8;
+  border-radius: 8px;
+  cursor: text;
+}
+.library .dest,
+.authline {
+  margin-top: 12px;
+}
+.library details {
+  padding: 14px 0;
+  border-top: 1px solid #e1e6f0;
+  margin-top: 14px;
+}
+.library summary {
+  margin: 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.library [role="alert"] {
+  color: #b22222;
+}
+.library [role="status"] {
+  color: #087860;
+}
+.library .row b {
+  font-size: 14px;
+}
+.library .row {
+  justify-content: space-between;
+}
+.saveReport {
+  color: #295de5;
+}
+@media (max-width: 1090px) {
+  .top .author {
+    display: none;
+  }
+  .myReports {
+    padding: 6px;
+    font-size: 12px;
+  }
+}

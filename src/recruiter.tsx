@@ -1,3 +1,4 @@
+import { Library, ReportButton } from "./Library";
 import { Clinic, Validation } from "./Clinic";
 import { BrowserAI } from "./BrowserAI";
 import { Camera } from "lucide-react";
@@ -186,6 +187,7 @@ function Demo({ open }: { open: () => void }) {
         ]}
       />
       <Insights
+        source="Animation"
         rows={past}
         zones={[
           [0.18, 0.56, 0.58, 0.22],
@@ -311,107 +313,118 @@ export function Recruiter() {
   }
   return (
     <>
-      <header>
-        <div className="wrap top">
-          <button className="logo" onClick={() => go(0)}>
-            <span>
-              <i />
-              <i />
-              <i />
-            </span>
-            Queue<b>IQ</b>
-          </button>
-          <nav>
-            {tabs.map((s, i) => {
-              const Icon = icons[i];
-              return (
-                <button key={s} aria-pressed={tab === i} onClick={() => go(i)}>
-                  <Icon />
-                  {s}
-                </button>
-              );
-            })}
-          </nav>
-          <a
-            className="author"
-            href="https://github.com/rushilamla"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            @rushilamla <ArrowUpRight />
-          </a>
-        </div>
-      </header>
-      <main className="wrap">
-        <div className="heading">
-          <div>
-            <div className="eyebrow">
-              <i />
-              {
-                [
-                  real ? "RECORDED TRACKING DEMO" : "SYNTHETIC TRACKING DEMO",
-                  "ON-DEVICE PERSON DETECTION",
-                  "STAFFING SCENARIOS",
-                  "BEHIND THE PROJECT",
-                ][tab]
-              }
-            </div>
-            <h1>
-              {
-                [
-                  "Queue monitor",
-                  "Live AI monitor",
-                  "Simulation lab",
-                  "How QueueIQ works",
-                ][tab]
-              }
-            </h1>
-            <p>
-              {
-                [
-                  real
-                    ? "Watch a reception queue, inspect track IDs or try your own video."
-                    : "Change the arrival rate to see a line form. Follow each ID from entry to service.",
-                  "Analyse your own video or webcam with YOLOX-Nano in this browser.",
-                  "Test how many counters can meet a five-minute wait target within budget.",
-                  "Tracking, measurement and validation.",
-                ][tab]
-              }
-            </p>
-          </div>
-          {tab === 0 && (
-            <button className="primary" onClick={() => go(1)}>
-              <Camera />
-              Try live AI
+      <Library>
+        <header>
+          <div className="wrap top">
+            <button className="logo" onClick={() => go(0)}>
+              <span>
+                <i />
+                <i />
+                <i />
+              </span>
+              Queue<b>IQ</b>
             </button>
-          )}
-        </div>
-        {tab === 0 ? (
-          <>
-            <div className="compare">
-              <button aria-pressed={real} onClick={() => show(true)}>
-                Clinic video
-              </button>
-              <button aria-pressed={!real} onClick={() => show(false)}>
-                Animated scene
-              </button>
+            <nav>
+              {tabs.map((s, i) => {
+                const Icon = icons[i];
+                return (
+                  <button
+                    key={s}
+                    aria-pressed={tab === i}
+                    onClick={() => go(i)}
+                  >
+                    <Icon />
+                    {s}
+                  </button>
+                );
+              })}
+            </nav>
+            <ReportButton />
+            <a
+              className="author"
+              href="https://github.com/rushilamla"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              @rushilamla <ArrowUpRight />
+            </a>
+          </div>
+        </header>
+        <main className="wrap">
+          <div className="heading">
+            <div>
+              <div className="eyebrow">
+                <i />
+                {
+                  [
+                    real ? "RECORDED TRACKING DEMO" : "SYNTHETIC TRACKING DEMO",
+                    "ON-DEVICE PERSON DETECTION",
+                    "STAFFING SCENARIOS",
+                    "BEHIND THE PROJECT",
+                  ][tab]
+                }
+              </div>
+              <h1>
+                {
+                  [
+                    "Queue monitor",
+                    "Live AI monitor",
+                    "Simulation lab",
+                    "How QueueIQ works",
+                  ][tab]
+                }
+              </h1>
+              <p>
+                {
+                  [
+                    real
+                      ? "Watch a reception queue, inspect track IDs or try your own video."
+                      : "Change the arrival rate to see a line form. Follow each ID from entry to service.",
+                    "Analyse your own video or webcam with YOLOX-Nano in this browser.",
+                    "Test how many counters can meet a five-minute wait target within budget.",
+                    "Tracking, measurement and validation.",
+                  ][tab]
+                }
+              </p>
             </div>
-            {real ? <Clinic open={() => go(2)} /> : <Demo open={() => go(2)} />}
-          </>
-        ) : tab === 1 ? (
-          <BrowserAI />
-        ) : tab === 2 ? (
-          <Lab />
-        ) : (
-          <Notes />
-        )}
-        <footer>
-          QueueIQ · Interactive demo{" "}
-          <button onClick={() => go(3)}>
-            Project notes <ArrowRight />
-          </button>
-        </footer>
-      </main>
+            {tab === 0 && (
+              <button className="primary" onClick={() => go(1)}>
+                <Camera />
+                Try live AI
+              </button>
+            )}
+          </div>
+          {tab === 0 ? (
+            <>
+              <div className="compare">
+                <button aria-pressed={real} onClick={() => show(true)}>
+                  Clinic video
+                </button>
+                <button aria-pressed={!real} onClick={() => show(false)}>
+                  Animated scene
+                </button>
+              </div>
+              {real ? (
+                <Clinic open={() => go(2)} />
+              ) : (
+                <Demo open={() => go(2)} />
+              )}
+            </>
+          ) : tab === 1 ? (
+            <BrowserAI />
+          ) : tab === 2 ? (
+            <Lab />
+          ) : (
+            <Notes />
+          )}
+          <footer>
+            QueueIQ · Interactive demo{" "}
+            <button onClick={() => go(3)}>
+              Project notes <ArrowRight />
+            </button>
+          </footer>
+        </main>
+      </Library>
     </>
   );
 }
