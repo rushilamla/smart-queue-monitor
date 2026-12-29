@@ -39,3 +39,9 @@ The monitor uses short-term overlap tracking and rectangular zones. Live data st
 **Additional controls** — Try queue suggestions in the zone editor, add a second local feed and compare shared versus separate lines with an hourly staffing budget. See [the walkthrough](docs/DEMO.md) for scope and assumptions.
 
 **Phone and facility tools** — See [phone pairing](docs/PHONE.md) for private Wi-Fi and HTTPS requirements. Both feeds support concave polygon zones. Simulation lab includes an animated schematic, customer patience and optional service-time import. The legacy rectangular zones remain available.
+
+## Recruiter demo
+
+[Launch QueueIQ](https://queueiq-rushil.vercel.app) · Static, no sign-in. Vite showcase mode disables public-folder copying and runs the shared tracker against generated boxes. The local detection pipeline and camera tools remain private.
+
+Run npm.cmd run showcase then node tests/showcase.mjs. Only publish the verified .local/queueiq-rushil output directory to the dedicated queueiq-rushil Vercel project. Do not deploy the repository root. Verify the live site with node tests/showcase.mjs https://queueiq-rushil.vercel.app after a release. The static deployment is independent of GitHub pushes.
