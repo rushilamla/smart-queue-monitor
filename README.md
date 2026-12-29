@@ -1,60 +1,38 @@
-# Smart Queue Monitor ⏱️
+# QueueIQ
 
-An intelligent real-time queue detection and waiting-time estimation system powered by **YOLOv8**, **DeepSORT**, and **Streamlit**.
+A local-first queue monitoring and staffing simulation prototype. Explore recorded detections without a camera, run YOLOv8n on local input and compare staffing decisions against identical demand.
 
----
+**Branch** queueiq-v2 · **Stage** local preview · [Original Streamlit V1](https://smart-queue-monitor.streamlit.app/) · [V1 setup](docs/V1.md)
 
-## 🚀 Features
+## Start on Windows
 
-- **Live WebRTC Video Stream**: Direct real-time browser webcam processing with peer-to-peer WebRTC (`streamlit-webrtc`).
-- **Demo / Recorded Video Processing**: Upload videos or test with preloaded `sample.mp4` for offline or cloud testing without camera permissions.
-- **Snapshot Analysis**: Instant queue count from single camera photos.
-- **Industrial Visual Overlays**:
-  - 🟠 **Queue Zone** (Copper)
-  - 🔵 **Service Zone** (Teal)
-  - 🟢 **Tracked Persons** with persistent DeepSORT IDs
-- **Predictive Metrics**: Live estimation of wait times:
-  $$\text{Predicted Wait} = \frac{\text{Queue Count} \times \text{Avg Service Time}}{\max(\text{Active Servers}, 1)}$$
+Use Python 3.12, Node 22 and an existing Chrome installation for optional browser tests. Run these commands from the repository root on a fresh checkout.
 
----
-
-## ☁️ Deploying to Streamlit Community Cloud
-
-1. **Fork or push this repository** to GitHub.
-2. Sign in to [share.streamlit.io](https://share.streamlit.io/).
-3. Click **"New App"** and select this repository.
-4. Set the configuration:
-   - **Repository:** `<your-repo>`
-   - **Branch:** `main`
-   - **Main file path:** `streamlit_app.py`
-5. Click **"Deploy!"**.
-
-### WebRTC on Cloud Networks (Optional TURN Server)
-By default, free Google STUN servers are configured. However, if your cloud network or client is behind strict firewalls/NATs, add your TURN credentials under **App Settings > Secrets**:
-
-```toml
-TURN_URL = "turn:global.turn.twilio.com:3443?transport=tcp"
-TURN_USERNAME = "your_twilio_sid"
-TURN_PASSWORD = "your_twilio_auth_token"
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-v2.txt
+npm.cmd ci
+npm.cmd run build
+.\.venv\Scripts\python.exe -m uvicorn server:app --host 127.0.0.1 --port 8719
 ```
 
----
+Open [the monitor](http://127.0.0.1:8719). On this computer the build and environment already exist. Double-click Start-QueueIQ.cmd for subsequent launches. On macOS or Linux use .venv/bin/python and npm. For development keep the API running and start npm run dev in another terminal.
 
-## 💻 Local Setup
+The V2 server deliberately serves the sample separately from dist. Copying dist alone will not provide either video or inference. The committed detection replay is sufficient without rerunning inference. Regenerate with the environment's python engine.py, then rebuild. Changing media invalidates reference labels.
 
-1. **Clone repository**:
-   ```bash
-   git clone https://github.com/your-username/WTP-main.git
-   cd WTP-main
-   ```
+## Checks
 
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+```powershell
+npm.cmd run check
+npm.cmd run benchmark
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+npm.cmd run smoke
+```
 
-3. **Run Streamlit application**:
-   ```bash
-   streamlit run streamlit_app.py
-   ```
-   *(Or run `streamlit run streamlit_webrtc_app.py` for WebRTC-only mode)*
+Smoke tests expect the running production server and Chrome. They use fake camera hardware, write screenshots in .local and process the sample as an upload. CI runs the build, unit checks and offline benchmark. Browser tests are local.
+
+## Scope
+
+The monitor uses short-term overlap tracking and rectangular zones. Live data stays in memory until you select Save session in Analytics. Saved metrics persist in the local SQLite database. Select Review to reopen a snapshot, download its duration CSV or delete it. Wait and service times require observable transitions. The simulator is an independent, seeded FIFO experiment. The wait estimator compares regression with a historical mean when enough completed visits exist. Simulation Lab shows 5, 15, 30 and 60 minute demand scenarios. Real demand forecasting and multi-site management remain open. Verify media and model rights before any public release.
+
+[Demo walkthrough](docs/DEMO.md) · [Implementation plan](docs/PLAN.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Evaluation](docs/EVALUATION.md) · [Privacy](SECURITY.md) · [Contributor guidance](AGENTS.md)

@@ -1,0 +1,26 @@
+# Evaluation protocol
+
+## Reproduce the clinic check
+
+Run npm run benchmark. It compares src/benchmark.ts with public/replay.json after the browser's confidence and duplicate filters. Rebuild detections with python engine.py on the original clip. Do not reuse labels on another video. The video contains 738 frames at approximately 29.97 FPS. Every sixth frame was processed, yielding 123 samples.
+
+The assistant visually reviewed original frames 0 to 720 in increments of 60, using context across frames to count partially occluded people. The reference includes staff, seated visitors and a heavily obscured person behind the seated visitor on the right. It excludes the edge fragment at frame 60. The 13 provisional counts are 5, 5 and eleven 6s. This convention is debatable. No second reviewer has verified them. A correct total can still hide a false positive and a missed person.
+
+The saved run has mean absolute error 14/13 = 1.08 people per sampled frame and signed bias −1.08. The largest misses occur at 480 and 540. This measures visible-person counting against a provisional reference on one scene. It cannot establish general accuracy, queue recognition, tracking quality or wait accuracy. Do not present this as a validated field result.
+
+## Next experiment
+
+1. Secure permission for staged recordings. Assign clip IDs and document rights, angle, FPS, lighting, participants and deletion date. Keep media outside Git. Include single lines, parallel lines, counter closure, crossing, switch, abandonment, occlusion and a rush.
+2. Have two reviewers independently mark time, ephemeral track ID, foot point, queue entry, service entry, service end and reason for exit. Resolve disagreements and censor incomplete journeys. Separate entire sessions and locations between tuning and test sets.
+3. Compare zone counts with manual counts using MAE, signed error and exact-match rate. Compare trackers using IDF1 and identity switches. Measure abandonment precision, recall and F1. Report journey coverage alongside wait and service MAE so dropped tracks cannot inflate performance.
+4. For forecasts split chronologically and compare against seasonal and rate-based baselines. Record errors per horizon and calibration. For simulations keep arrivals paired, report variability across seeds and validate against real shifts before recommending staffing.
+5. Record hardware, software, commit, warm-up, p50/p95 latency, throughput and memory. Publish per-scenario errors, sample sizes, failures and uncertainty. Initial goals for investigation are 95% exact queue counts, sub-minute wait MAE, 15 FPS per camera, under two seconds dashboard latency and abandonment F1 above 0.90. None are claimed here.
+## M2 tracking iteration
+
+The tracker now extrapolates horizontal centre movement for up to 0.6 seconds. A 0.35–0.45 score needs an established track, at least two prior hits, a gap of at most 0.5 seconds and overlap above 0.55. Missing observations alone never add to counts. On the 123 cached samples the new low-score matches were frames 516 and 522. Visual review confirmed the receptionist on the left in both. This targeted check was selected after seeing the matches and is not an independent test set. The original 13-frame count MAE remains 1.08. A synthetic missed-frame test checks continuity. Real-world IDF1 still requires independent track annotations.
+
+## Experimental ETA and capacity scenarios
+
+Match each measured wait to the queue size in the sample just before arrival. Reject missing starts and gaps above one second. For the final quarter of arrivals, fit only on journeys that ended before each arrival. Compare a nonnegative ridge slope (penalty 1 with unpenalised intercept) against the prior mean. Require 15 training journeys per check, 20 total, at least five eligible checks and an in-range queue size. Refit the lower-MAE method on the available window for a new arrival. This comparison selects a model on the same window. It is not independent evidence of performance. Validate on separate shifts before using operationally.
+
+Simulation Lab reports nearest-rank percentiles of queue size at minutes 5, 15, 30 and 60 across seeds 42–71. The tail column counts scenarios with at least ten people waiting. The model assumes an empty start and a shared queue. These are scenario outcomes, not demand predictions.

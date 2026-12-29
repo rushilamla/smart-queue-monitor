@@ -1,0 +1,24 @@
+# QueueIQ implementation plan
+
+Product goal — a recruiter can verify genuine AI results, try their own input and test a staffing decision within five minutes, without CCTV or registration. An operator can later deploy a camera privately. Work through gates in order of dependency. A public pilot requires explicit permission and validated data.
+
+| Milestone | Scope | Exit evidence |
+| --- | --- | --- |
+| M0 · Foundation | Preserve V1, document contracts, CI, local runbook, privacy and release gates | Clean checkout builds, checks and starts |
+| M1 · First vertical slice | Reception replay from actual YOLO detections, playback speeds, timeline, boxes, tracks, heatmap, queue/service areas, local webcam and video, analytics export, seeded staffing simulation | No account or camera needed, rewind reproduces observations, simulator compares same arrivals, mobile and desktop smoke tests |
+| M2 · Measurement | Annotate staged queues, calibrate floor via homography, editable polygons, entry/exit lines, direction, dwell and capacity rules, occlusion handling, optional face blur. Compare detector sizes and ByteTrack, BoT-SORT, DeepSORT. Explore DBSCAN, trajectory graphs, pose and ordering for automatic queues, switches, passersby and abandonment | Held-out clips, errors by scene, compare against manual zones, no lost-track abandonment |
+| M3 · Operations | FastAPI event ingestion, PostgreSQL/Supabase tenant isolation, Auth and roles, locations, camera CRUD, WebSocket updates, Redis workers when profiled. Multi-feed wall, fullscreen, health/reconnect, RTSP edge adapter, QR mobile WebRTC with expiring pairing, TURN, consent. Evaluate ONNX WebGPU/WASM worker with CPU fallback | Two simultaneous feeds, offline recovery, isolation and permission tests, bounded latency and retention |
+| M4 · Intelligence | Persist anonymous journeys. Compare rate baseline with XGBoost/LightGBM/random forest and time series for individual wait and 5/15/30/60 minute demand. Calibrate intervals. Congestion alerts, bottlenecks, flow maps, occupancy, footfall, p95, utilisation, throughput, abandonment, site comparisons, weekly CSV/PDF reports | Time-blocked holdout beats baseline, alert precision and latency measured, unknowns explicit |
+| M5 · Digital twin | Calibrate simulator to historical arrivals, service and patience. Shared vs separate lines, closures, rush shocks, budgets, staffing search, repeated Monte Carlo runs and play-against-optimiser challenge | Reproduce seeded runs, validate against held-out shifts and report uncertainty and cost tradeoffs |
+| M6 · Customer and manager | QR virtual tickets, public waits, shortest-line routing, cancellation, notifications and staff calls. Reconcile physical and digital arrivals. Read-only assistant with authorised aggregate queries, charts and linked report evidence | Concurrent ticket tests with idempotency, no double count, assistant refuses unsupported answers |
+| M7 · Portfolio and pilot | Launch page, instant sample gallery (market, airport, clinic first, then canteen, bank, station), methodology page, documented dataset rights, benchmarks, demo video, screenshots, Docker edge worker, Vercel static frontend and hosted API, usage caps, monitoring, rollback and consented college pilot | Verify demo from clean phone, cold load and costs measured, signed-off data retention, reproducible case study and resume claims |
+
+## Execution order
+
+Start M0 and M1 locally. M2 needs staged or rights-cleared recordings. Build the offline part of M5 alongside M1. M4 and calibrated M5 depend on validated events. M6 depends on M3 access controls. Public M7 waits for rights and deployment approval. Use docs/EVALUATION.md for go/no-go decisions.
+## Local progress
+
+M0 and the M1 local preview are implemented. The Chrome smoke test covers replay, seeking, CSV, four mobile views, simulation, upload and simulated camera cleanup. M2 has a provisional count baseline. M5 has an uncalibrated single-line simulator with 30 paired seeds, a surge and a five-minute p95 target. All remaining milestones are open. Next, verify the labels with an independent reviewer and obtain consented staged recordings. No V2 distribution or pilot has occurred.
+M2 tracking iteration — horizontal motion and weak-score recovery implemented. See EVALUATION.md for results and limitations.
+
+M3/M4 local slice — opt-in SQLite snapshots, review/export/delete UI and chronological wait regression with a historical mean baseline. The clinic clip cannot validate the estimator. M5 now includes four queue projection horizons with percentile ranges. Remote storage, access controls, independent predictive validation and observed demand forecasting remain open.

@@ -4,3 +4,10 @@ __pycache__/
 .streamlit/secrets.toml
 tempCodeRunnerFile.py
 *.csv
+
+node_modules/
+dist/
+.venv/
+.local/
+.env*
+playwright-report/

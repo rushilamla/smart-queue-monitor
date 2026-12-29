@@ -1,0 +1,803 @@
+import { benchmark } from "./benchmark";
+import { History } from "./History";
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Activity,
+  ChartNoAxesCombined,
+  FlaskConical,
+  Video,
+  Users,
+  Clock3,
+  ScanLine,
+  MonitorPlay,
+  ChevronDown,
+  Upload,
+  Camera,
+  ArrowRight,
+  Download,
+  X,
+  ShieldCheck,
+  Pause,
+  Play,
+  Info,
+  UserRoundCheck,
+  Radio,
+  SlidersHorizontal,
+  RotateCcw,
+} from "lucide-react";
+import "@fontsource-variable/inter";
+import "./style.css";
+import {
+  defaults,
+  simulate,
+  mean,
+  percentile,
+  type Zone,
+  type Sample,
+} from "./domain";
+import { Feed, useSource, demo, clock, type Input } from "./feed";
+const tabs = ["Monitor", "Analytics", "Simulation lab", "Methodology"];
+const icons = [MonitorPlay, ChartNoAxesCombined, FlaskConical, Info];
+const seconds = (n: number) =>
+  n >= 60
+    ? Math.floor(n / 60) + "m " + Math.floor(n % 60) + "s"
+    : Math.floor(n) + "s";
+function App() {
+  const [source, setSource] = useState(demo),
+    [tab, go] = useState(0),
+    [key, refresh] = useState(0);
+  const modal = useRef<HTMLDialogElement>(null),
+    file = useRef<HTMLInputElement>(null);
+  function change(s: Input) {
+    setSource(s);
+    refresh((v) => v + 1);
+    go(0);
+    modal.current?.close();
+  }
+  return (
+    <>
+      <header>
+        <div className="wrap top">
+          <button className="logo" onClick={() => go(0)}>
+            <span>
+              <i />
+              <i />
+              <i />
+            </span>
+            Queue<b>IQ</b>
+          </button>
+          <nav>
+            {tabs.map((s, i) => {
+              const Icon = icons[i];
+              return (
+                <button key={s} aria-pressed={tab === i} onClick={() => go(i)}>
+                  <Icon />
+                  {s}
+                </button>
+              );
+            })}
+          </nav>
+          <div className="local">
+            <ShieldCheck /> Local workspace
+          </div>
+        </div>
+      </header>
+      <main className="wrap">
+        <div className="heading">
+          <div>
+            <div className="eyebrow">
+              <i />
+              {
+                [
+                  "OPERATIONS",
+                  "OBSERVATIONS",
+                  "SCENARIO PLANNING",
+                  "SYSTEM NOTES",
+                ][tab]
+              }
+            </div>
+            <h1>
+              {
+                [
+                  "Queue monitor",
+                  "Session analytics",
+                  "Simulation lab",
+                  "Methodology",
+                ][tab]
+              }
+            </h1>
+          </div>
+          {tab < 2 && (
+            <button
+              className="primary"
+              onClick={() => modal.current?.showModal()}
+            >
+              <Video /> Change source <ChevronDown />
+            </button>
+          )}
+        </div>
+        <Workspace key={key} {...{ source, tab, go }} />
+        <footer>
+          QueueIQ &nbsp; / &nbsp; Local edition{" "}
+          <button onClick={() => go(3)}>
+            How metrics are calculated <ArrowRight />
+          </button>
+        </footer>
+      </main>
+      <dialog ref={modal}>
+        <div className="bar">
+          <h2>Choose a source</h2>
+          <button aria-label="Close" onClick={() => modal.current?.close()}>
+            <X />
+          </button>
+        </div>
+        <button className="choice" onClick={() => change(demo)}>
+          <MonitorPlay />
+          <span>
+            Clinic reception
+            <small>Replay saved YOLO detections · 25 seconds</small>
+          </span>
+        </button>
+        <button className="choice" onClick={() => file.current?.click()}>
+          <Upload />
+          <span>
+            Upload video<small>Process a local video on this computer</small>
+          </span>
+        </button>
+        <input
+          hidden
+          ref={file}
+          type="file"
+          accept="video/*"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) change({ name: f.name, kind: "Upload", file: f });
+            e.target.value = "";
+          }}
+        />
+        <button
+          className="choice"
+          onClick={() => change({ name: "Local webcam", kind: "Webcam" })}
+        >
+          <Camera />
+          <span>
+            Use webcam<small>Requires browser permission · No audio</small>
+          </span>
+        </button>
+        <p>
+          Use footage you have permission to process. Switching sources clears
+          the session. Choose replay to disconnect a camera.
+        </p>
+      </dialog>
+    </>
+  );
+}
+function Workspace({
+  source,
+  tab,
+  go,
+}: {
+  source: Input;
+  tab: number;
+  go: (v: number) => void;
+}) {
+  const [zones, save] = useState<Zone[]>(defaults);
+  const feed = useSource(source, zones),
+    { rows, now, time, replay } = feed;
+  const history = rows.filter((r) => r.t <= time),
+    stats = replay ? rows : history;
+  const waits = history.flatMap((r) => r.waits);
+  const recorded = rows.length > 0;
+  return (
+    <>
+      <div hidden={tab !== 0}>
+        <Metrics
+          values={[
+            [
+              Users,
+              "People in view",
+              recorded ? now.tracks.length : "–",
+              "Detected",
+            ],
+            [ScanLine, "In queue", recorded ? now.waiting : "–", "Queue zone"],
+            [
+              UserRoundCheck,
+              "At service",
+              recorded ? now.serving : "–",
+              "Service zone",
+            ],
+            [
+              Clock3,
+              "Avg. wait",
+              waits.length ? seconds(mean(waits)) : "—",
+              waits.length
+                ? waits.length + " transitions"
+                : "No full waits yet",
+            ],
+          ]}
+        />
+        <div className="grid">
+          <Feed {...{ feed, source, zones, save }} />
+          <div className="side">
+            <section className="card panel">
+              <div className="bar">
+                <h3>Zone occupancy</h3>
+                <Radio className="teal" />
+              </div>
+              <div className="distribution">
+                {[
+                  now.waiting,
+                  now.serving,
+                  now.tracks.length - now.waiting - now.serving,
+                ].map((n, i) => (
+                  <span key={i} className={"c" + i} style={{ flex: n }} />
+                ))}
+              </div>
+              {["Queue zone", "Service zone", "Outside zones"].map((s, i) => (
+                <div className="row" key={s}>
+                  <i className={"c" + i} />
+                  {s}
+                  <b>
+                    {recorded
+                      ? [
+                          now.waiting,
+                          now.serving,
+                          now.tracks.length - now.waiting - now.serving,
+                        ][i]
+                      : "—"}
+                  </b>
+                </div>
+              ))}
+            </section>
+            <section className="card panel trend">
+              <div className="bar">
+                <h3>People in view</h3>
+                <small>{replay ? "Full replay" : "Recent samples"}</small>
+              </div>
+              <Chart
+                data={stats.map((r) => r.tracks.length)}
+                marker={replay ? time / (feed.duration || 1) : 1}
+              />
+              <div className="ends">
+                <span>{clock(stats[0]?.t ?? 0)}</span>
+                <span>{clock(stats.at(-1)?.t ?? 0)}</span>
+              </div>
+              <button className="link" onClick={() => go(1)}>
+                View analytics <ArrowRight />
+              </button>
+            </section>
+          </div>
+        </div>
+        <section className="card panel tracks">
+          <div className="bar">
+            <h3>Active tracks</h3>
+            <small>
+              {replay
+                ? "YOLOv8n · Recorded detections"
+                : "YOLOv8n · Local inference"}
+            </small>
+          </div>
+          <div className="table">
+            <table>
+              <thead>
+                <tr>
+                  {["Track", "Location", "Observed dwell", "Confidence"].map(
+                    (t) => (
+                      <th key={t}>{t}</th>
+                    ),
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {now.tracks.map((p) => (
+                  <tr key={p.id}>
+                    <td>#{String(p.id).padStart(2, "0")}</td>
+                    <td>
+                      <i className={"c" + (p.zone < 0 ? 2 : p.zone)} />
+                      {["Queue", "Service"][p.zone] ?? "Outside zones"}
+                    </td>
+                    <td>
+                      {seconds(now.t - p.since)}
+                      {p.partial ? "+" : ""}
+                    </td>
+                    <td>{(p.box[4] * 100).toFixed(1)}%</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {!now.tracks.length && <p>No active detections</p>}
+        </section>
+      </div>
+      {tab === 1 && (
+        <>
+          <Analytics stats={stats} replay={replay} />
+          <History stats={stats} source={source.kind} />
+        </>
+      )}
+      {tab === 2 && <Lab />}
+      {tab === 3 && <Notes />}
+      {source.kind === "Webcam" && tab !== 0 && (
+        <div className="warning">
+          Camera session open ·{" "}
+          <button onClick={() => go(0)}>Return to monitor</button>
+        </div>
+      )}
+    </>
+  );
+}
+function Metrics({
+  values,
+}: {
+  values: [typeof Users, string, string | number, string][];
+}) {
+  return (
+    <div className="metrics card">
+      {values.map(([Icon, s, num, caption]) => (
+        <div key={s}>
+          <span>
+            <Icon />
+          </span>
+          <section>
+            <small>{s}</small>
+            <strong>{num}</strong>
+            <em>{caption}</em>
+          </section>
+        </div>
+      ))}
+    </div>
+  );
+}
+function Chart({
+  data,
+  other,
+  marker,
+}: {
+  data: number[];
+  other?: number[];
+  marker?: number;
+}) {
+  const max = Math.max(...data, ...(other ?? []), 1);
+  const line = (d: number[]) =>
+    d
+      .map((n, i) =>
+        [(i * 500) / Math.max(1, d.length - 1), 118 - (n * 110) / max].join(
+          ",",
+        ),
+      )
+      .join(" ");
+  return (
+    <div className="chart">
+      <small>{max}</small>
+      <small>0</small>
+      <svg viewBox="0 0 500 120" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="fade" x2="0" y2="1">
+            <stop stopColor="#2870ff" stopOpacity=".21" />
+            <stop offset="1" stopColor="#2870ff" stopOpacity=".01" />
+          </linearGradient>
+        </defs>
+        {[8, 63, 118].map((y) => (
+          <path
+            key={y}
+            d={"M0 " + y + "h500"}
+            stroke="#dae1ec"
+            strokeDasharray="5 4"
+          />
+        ))}
+        {data.length > 0 && (
+          <>
+            <polygon
+              points={"0,118 " + line(data) + " 500,118"}
+              fill="url(#fade)"
+            />
+            <polyline
+              points={line(data)}
+              fill="none"
+              stroke="#2962ee"
+              strokeWidth="2.4"
+              vectorEffect="non-scaling-stroke"
+            />
+            {other && (
+              <polyline
+                points={line(other)}
+                fill="none"
+                stroke="#069b84"
+                strokeWidth="2.4"
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+            {marker !== undefined && (
+              <path
+                d={"M" + marker * 500 + " 0v120"}
+                stroke="#172b51"
+                strokeWidth="2"
+                strokeDasharray="5 3"
+              />
+            )}
+          </>
+        )}
+      </svg>
+    </div>
+  );
+}
+function Analytics({ stats, replay }: { stats: Sample[]; replay: boolean }) {
+  const waits = stats.flatMap((r) => r.waits),
+    services = stats.flatMap((r) => r.services);
+  function download() {
+    const csv = [
+      "media_seconds,detected,queue,service,completed_waits,observed_service_exits",
+      ...stats.map((r) =>
+        [
+          r.t,
+          r.tracks.length,
+          r.waiting,
+          r.serving,
+          r.waits.length,
+          r.services.length,
+        ].join(","),
+      ),
+    ].join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = "queueiq-session.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }
+  return (
+    <>
+      <Metrics
+        values={[
+          [
+            Activity,
+            "Samples",
+            stats.length,
+            replay ? "Full replay" : "Up to 1,500 recent",
+          ],
+          [
+            Users,
+            "Peak queue",
+            stats.length ? Math.max(...stats.map((r) => r.waiting)) : "—",
+            "People",
+          ],
+          [
+            Clock3,
+            "95th percentile",
+            waits.length ? seconds(percentile(waits, 0.95)) : "—",
+            waits.length + " waits",
+          ],
+          [
+            UserRoundCheck,
+            "Mean service",
+            services.length ? seconds(mean(services)) : "—",
+            services.length + " observed exits",
+          ],
+        ]}
+      />
+      <section className="card panel">
+        <div className="bar">
+          <h3>Zone history</h3>
+          <button disabled={!stats.length} onClick={download}>
+            <Download /> Export CSV
+          </button>
+        </div>
+        <p>
+          <i className="blue" />
+          Queue &nbsp; <i className="c1" />
+          Service
+        </p>
+        <Chart
+          data={stats.map((s) => s.waiting)}
+          other={stats.map((s) => s.serving)}
+        />
+        <div className="ends">
+          <span>{clock(stats[0]?.t || 0)}</span>
+          <span>{clock(stats.at(-1)?.t || 0)}</span>
+        </div>
+        <p>
+          Samples in chronological order. Detection gaps can affect counts. A
+          dash means no complete observation was available.
+        </p>
+      </section>
+    </>
+  );
+}
+function Lab() {
+  const [rate, R] = useState(90),
+    [service, S] = useState(120),
+    [base, B] = useState(2),
+    [proposed, P] = useState(4),
+    [rush, U] = useState(false),
+    [minute, M] = useState(30),
+    [playing, play] = useState(true);
+  useEffect(() => {
+    if (playing) {
+      const id = setInterval(() => M((m) => (m + 1) % 61), 1000);
+      return () => clearInterval(id);
+    }
+  }, [playing]);
+  const runs = useMemo(
+    () =>
+      Array.from({ length: 8 }, (_, i) =>
+        simulate(rate, service, i + 1, 42, rush),
+      ),
+    [rate, service, rush],
+  );
+  const a = runs[base - 1],
+    b = runs[proposed - 1],
+    trials = useMemo(
+      () =>
+        Array.from({ length: 8 }, (_, i) =>
+          Array.from({ length: 30 }, (_, j) => {
+            const { p95, series } = simulate(
+              rate,
+              service,
+              i + 1,
+              42 + j,
+              rush,
+            );
+            return { p95, series };
+          }),
+        ),
+      [rate, service, rush],
+    ),
+    target =
+      trials.findIndex(
+        (waits) => waits.filter((n) => n.p95 <= 300).length >= 27,
+      ) + 1;
+  return (
+    <>
+      <Metrics
+        values={[
+          [Users, "Arrivals", b.people.length, "Simulated hour"],
+          [Clock3, "Baseline wait", seconds(a.avg), base + " counters"],
+          [Clock3, "Proposed wait", seconds(b.avg), proposed + " counters"],
+          [UserRoundCheck, "Served by close", b.done, "Proposed plan"],
+        ]}
+      />
+      <div className="grid lab">
+        <section className="card panel">
+          <div className="bar">
+            <h3>Scenario controls</h3>
+            <SlidersHorizontal />
+          </div>
+          {(
+            [
+              [rate, R, "Arrivals / hour", 10, 180],
+              [service, S, "Mean service (sec)", 30, 300],
+              [base, B, "Baseline counters", 1, 8],
+              [proposed, P, "Proposed counters", 1, 8],
+            ] as const
+          ).map(([n, set, label, min, max]) => (
+            <label key={label}>
+              {label}
+              <b>{n}</b>
+              <input
+                type="range"
+                min={min}
+                max={max}
+                value={n}
+                onChange={(e) => set(+e.target.value)}
+              />
+            </label>
+          ))}
+          <label>
+            <input
+              type="checkbox"
+              checked={rush}
+              onChange={(e) => U(e.target.checked)}
+            />{" "}
+            Double arrivals in minutes 20–29
+          </label>
+          <button
+            onClick={() => {
+              R(90);
+              S(120);
+              B(2);
+              P(4);
+              U(false);
+              M(0);
+            }}
+          >
+            <RotateCcw /> Reset scenario
+          </button>
+        </section>
+        <section className="card panel">
+          <div className="bar">
+            <h3>People waiting</h3>
+            <small>Simulation · 60 min</small>
+          </div>
+          <p>
+            <i className="blue" />
+            Baseline &nbsp; <i className="c1" />
+            Proposed
+          </p>
+          <Chart data={a.series} other={b.series} marker={minute / 60} />
+          <div className="controls">
+            <button
+              title={playing ? "Pause simulation" : "Play simulation"}
+              onClick={() => play(!playing)}
+            >
+              {playing ? <Pause /> : <Play />}
+            </button>
+            <input
+              type="range"
+              aria-label="Minute"
+              max={60}
+              value={minute}
+              onChange={(e) => {
+                play(false);
+                M(+e.target.value);
+              }}
+            />{" "}
+            {minute}m
+          </div>
+          <div className="floor">
+            {Array.from({ length: proposed }, (_, i) => (
+              <div key={i}>
+                C{i + 1}
+                <i
+                  className={
+                    b.people.some(
+                      (p) =>
+                        p.lane === i &&
+                        p.start <= minute * 60 &&
+                        p.end > minute * 60,
+                    )
+                      ? "c1"
+                      : ""
+                  }
+                />
+              </div>
+            ))}
+          </div>
+          <p>Proposed queue · {b.series[minute]} waiting</p>
+          <div className="dots">
+            {Array.from({ length: b.series[minute] }, (_, i) => (
+              <i className="blue" key={i} />
+            ))}
+          </div>
+          <div className="tip">
+            {target ? (
+              <>
+                <b>{target} counters</b> is the smallest plan keeping the 95th
+                percentile wait within five minutes in at least 27 of 30
+                simulated hours.{" "}
+                <button onClick={() => P(target)}>
+                  Apply plan <ArrowRight />
+                </button>
+              </>
+            ) : (
+              "No plan up to eight counters meets the five-minute p95 target in 27 of 30 hours."
+            )}
+          </div>
+        </section>
+      </div>
+      <section className="card panel archive">
+        <div className="bar">
+          <h3>Queue projections</h3>
+          <small>30 simulated hours per plan</small>
+        </div>
+        <p>
+          People waiting at each point after opening. The range spans the 10th
+          to 90th percentiles across the proposed plan’s runs.
+        </p>
+        <div className="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Baseline median</th>
+                <th>Proposed median</th>
+                <th>Proposed range</th>
+                <th>10+ waiting</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[5, 15, 30, 60].map((m) => {
+                const first = trials[base - 1].map((r) => r.series[m]),
+                  next = trials[proposed - 1].map((r) => r.series[m]);
+                return (
+                  <tr key={m}>
+                    <td>+{m} min</td>
+                    <td>{percentile(first, 0.5)}</td>
+                    <td>{percentile(next, 0.5)}</td>
+                    <td>
+                      {percentile(next, 0.1)} – {percentile(next, 0.9)}
+                    </td>
+                    <td>{next.filter((n) => n >= 10).length} / 30 runs</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p>
+        Chart and totals use seed 42. The proposed plan hits the five-minute p95
+        goal in {trials[proposed - 1].filter((n) => n.p95 <= 300).length} of 30
+        trials (seeds 42–71). One shared line, random arrivals and uniformly
+        distributed service times. Waits include everyone arriving within the
+        hour, even if served later. This is not a forecast from the video.
+      </p>
+    </>
+  );
+}
+function Notes() {
+  const [report, setReport] = useState<ReturnType<typeof benchmark>>();
+  useEffect(() => {
+    fetch("/replay.json")
+      .then((r) => r.json())
+      .then(benchmark)
+      .then(setReport)
+      .catch(() => setReport(undefined));
+  }, []);
+  return (
+    <section className="card panel notes">
+      {report && (
+        <article>
+          <h3>Clinic replay · Count benchmark</h3>
+          <p>
+            Mean absolute error <b>{report.mae.toFixed(2)} people per frame</b>{" "}
+            · Signed bias {report.bias.toFixed(2)}. This covers 13 visually
+            reviewed frames from one clip, including a heavily occluded visitor.
+            These provisional reference counts need independent review. They do
+            not measure queue accuracy.
+          </p>
+          <details>
+            <summary>Inspect frame counts</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th>Frame</th>
+                  <th>Reference</th>
+                  <th>Detected</th>
+                  <th>Error</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.rows.map((r) => (
+                  <tr key={r.frame}>
+                    <td>{r.frame}</td>
+                    <td>{r.expected}</td>
+                    <td>{r.detected}</td>
+                    <td>{r.error}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        </article>
+      )}
+      {[
+        [
+          "Source and privacy",
+          "Replay uses the existing reception clip and YOLOv8n detections sampled every sixth frame. Local uploads and webcam images go to the loopback server for inference. The app does not save those frames. Select replay to end camera access.",
+        ],
+        [
+          "Detection and tracking",
+          "New IDs require 45% confidence. Established tracks can use 35–45% detections when overlap is strong. Short-term horizontal motion helps reconnect IDs across gaps. Occlusions, motion and missing frames can split or swap IDs. Confidence is a model score, not measured accuracy. Heat shows the last 80 samples.",
+        ],
+        [
+          "Zone measurements",
+          "Use the dashed square to draw two non-overlapping regions. The bottom centre of a detection determines occupancy. Configure zones for each camera. Occupancy alone cannot establish intent or staffing.",
+        ],
+        [
+          "Wait and service",
+          "Queue to service measures observed waiting. Service to outside measures service dwell. First sightings inside a zone, lost tracks and visits shorter than one second are excluded from duration results. A plus marks an incomplete start. A geometric transition can be noisy.",
+        ],
+        [
+          "Validation status",
+          "Local prototype. No independent ground truth or production accuracy claims yet. Simulation uses synthetic demand. See docs/EVALUATION.md for the benchmark protocol.",
+        ],
+      ].map(([h, p]) => (
+        <article key={h}>
+          <h3>{h}</h3>
+          <p>{p}</p>
+        </article>
+      ))}
+    </section>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);
