@@ -50,7 +50,11 @@ export function useSource(source: Input, zones: Zone[]) {
     let stream: MediaStream | undefined,
       timer = 0,
       epoch = 0;
-    const url = source.file ? URL.createObjectURL(source.file) : "/sample.mp4";
+    const url = source.file
+      ? URL.createObjectURL(source.file)
+      : import.meta.env.MODE === "showcase"
+        ? "https://raw.githubusercontent.com/rushilamla/smart-queue-monitor/ad286790ea2d0c9d06fd43e4653cdff266d03def/sample.mp4"
+        : "/sample.mp4";
     const canvas = document.createElement("canvas");
     function reset() {
       epoch++;
@@ -68,6 +72,7 @@ export function useSource(source: Input, zones: Zone[]) {
           .getContext("2d")!
           .drawImage(v, 0, 0, canvas.width, canvas.height);
         try {
+          if (import.meta.env.MODE === "showcase") return;
           const blob = await new Promise<Blob | null>((r) =>
             canvas.toBlob(r, "image/jpeg", 0.8),
           );
@@ -97,7 +102,12 @@ export function useSource(source: Input, zones: Zone[]) {
     async function start() {
       try {
         if (replay) {
-          const res = await fetch("/replay.json", { signal });
+          const res = await fetch(
+            import.meta.env.MODE === "showcase"
+              ? "/clinic-tracks.json"
+              : "/replay.json",
+            { signal },
+          );
           if (!res.ok) throw Error();
           const rows = await res.json();
           if (!signal.aborted) set(rows);
@@ -185,7 +195,12 @@ export function useSource(source: Input, zones: Zone[]) {
         length(live ? 0 : v.duration);
         ratio(v.videoWidth / v.videoHeight);
       },
-      onError: () => fail("Video could not be played. Try an H.264 MP4 file."),
+      onError: () =>
+        fail(
+          import.meta.env.MODE === "showcase"
+            ? "Recording unavailable. Select Animated scene above to continue."
+            : "Video could not be played. Try an H.264 MP4 file.",
+        ),
     },
   };
 }

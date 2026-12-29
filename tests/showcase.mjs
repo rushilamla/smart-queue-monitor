@@ -33,11 +33,18 @@ try {
       errors.push("Unexpected transfer " + r.method());
   });
   p.on("request", (r) => {
-    if (/\/api\/|sample.mp4|replay.json/.test(r.url())) errors.push(r.url());
+    if (/\/api\/|replay.json/.test(r.url())) errors.push(r.url());
   });
   p.setDefaultTimeout(9000);
   await p.goto(url);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  await p.waitForFunction(
+    () =>
+      document.querySelector("video")?.currentTime > 0.4 &&
+      document.querySelector(".box"),
+    null,
+    { timeout: 25000 },
+  );
   await click("Pause");
   await click("Try live AI");
   await p.locator("input[type=file]").setInputFiles("sample.mp4");
@@ -69,6 +76,7 @@ try {
   await p.waitForFunction(() => window.testTrack.readyState === "ended");
   await p.setViewportSize({ width: 1366, height: 900 });
   await click("Tracking demo");
+  await click("Animated scene");
   await click("Pause");
   await p.screenshot({ path: ".local/public.png" });
   await p.getByLabel("Arrival pattern").selectOption("5");

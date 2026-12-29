@@ -1,3 +1,4 @@
+import { estimate, summarise } from "./estimate";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Camera,
@@ -172,6 +173,7 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
   }, [source]);
   const rows = useMemo(() => history.map(tracker(zones)), [history, zones]);
   const now = at(rows, time);
+  const model = useMemo(() => estimate(summarise(rows)), [rows]);
   const feed = {
     video,
     time,
@@ -257,6 +259,22 @@ function Analysis({ source, stop }: { source: Input; stop: () => void }) {
       </div>
       <details className="card panel archive">
         <summary>Session analytics and CSV · {rows.length} samples</summary>
+        <div className="tip">
+          <b>
+            {model.next === null
+              ? "Wait estimate withheld"
+              : "Estimated wait for a new arrival · " +
+                Math.round(model.next) +
+                " s"}
+          </b>
+          <p>
+            {model.count} usable journeys · {model.tests} chronological checks.{" "}
+            {model.next === null
+              ? "Needs 20 complete journeys, five checks and a previously observed queue range."
+              : (model.learned ? "Queue regression" : "Historical mean") +
+                " selected using prior completed waits."}
+          </p>
+        </div>
         <Analytics stats={rows} replay={false} />
       </details>
     </>

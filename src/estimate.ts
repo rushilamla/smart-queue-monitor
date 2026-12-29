@@ -15,7 +15,12 @@ export function summarise(rows: Sample[]): Observation[] {
   }));
 }
 
-type Example = { start: number; end: number; ahead: number; seconds: number };
+export type Example = {
+  start: number;
+  end: number;
+  ahead: number;
+  seconds: number;
+};
 // Reconstruct the queue state immediately BEFORE arrival, excluding the new visitor.
 export function journeys(rows: Observation[]) {
   const result: Example[] = [];
@@ -31,13 +36,13 @@ export function journeys(rows: Observation[]) {
   return result.sort((a, b) => a.start - b.start);
 }
 // Regularised linear fit with a nonnegative queue-length effect.
-function predict(train: Example[], ahead: number) {
+export function fit(train: Example[]) {
   const x = mean(train.map((r) => r.ahead)),
     y = mean(train.map((r) => r.seconds));
   const cov = train.reduce((v, r) => v + (r.ahead - x) * (r.seconds - y), 0);
   const variance = train.reduce((v, r) => v + (r.ahead - x) ** 2, 0);
   const slope = Math.max(0, cov / (variance + 1));
-  return Math.max(0, y + slope * (ahead - x));
+  return (ahead: number) => Math.max(0, y + slope * (ahead - x));
 }
 export function estimate(rows: Observation[]) {
   const examples = journeys(rows),
@@ -48,7 +53,7 @@ export function estimate(rows: Observation[]) {
   for (const test of examples.slice(Math.floor(examples.length * 0.75))) {
     const past = examples.filter((e) => e.end < test.start);
     if (past.length < 15) continue;
-    errors.push(Math.abs(test.seconds - predict(past, test.ahead)));
+    errors.push(Math.abs(test.seconds - fit(past)(test.ahead)));
     baseline.push(Math.abs(test.seconds - mean(past.map((e) => e.seconds))));
   }
   const mae = mean(errors),
@@ -68,7 +73,7 @@ export function estimate(rows: Observation[]) {
     queue,
     next: supported
       ? learned
-        ? predict(examples, queue)
+        ? fit(examples)(queue)
         : mean(examples.map((e) => e.seconds))
       : null,
   };

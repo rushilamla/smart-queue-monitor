@@ -1,3 +1,4 @@
+import { Clinic, Validation } from "./Clinic";
 import { BrowserAI } from "./BrowserAI";
 import { Camera } from "lucide-react";
 import React, { useState, useMemo, useEffect } from "react";
@@ -260,10 +261,11 @@ function Demo({ open }: { open: () => void }) {
 function Notes() {
   return (
     <section className="card panel notes">
+      <Validation />
       {[
         [
           "What you can try here",
-          "Change arrival rates, follow IDs and seek through a generated scene. Synthetic bounding boxes enter the same TypeScript tracking and zone logic used by the local application. Live AI uses YOLOX-Nano with ONNX Runtime Web and processes webcam or video pixels on this device. The tracking demo needs no permissions.",
+          "The default clinic video streams from the original GitHub repository. Switch to Animated scene to change arrival rates. Synthetic bounding boxes enter the same TypeScript tracking and zone logic used by the local application. Live AI uses YOLOX-Nano with ONNX Runtime Web and processes webcam or video pixels on this device. The tracking demo needs no permissions.",
         ],
         [
           "How the local application works",
@@ -291,6 +293,7 @@ function Notes() {
   );
 }
 export function Recruiter() {
+  const [real, show] = useState(true);
   const [tab, select] = useState(location.hash === "#live" ? 1 : 0);
   function go(i: number) {
     history.replaceState(null, "", i === 1 ? "#live" : location.pathname);
@@ -337,7 +340,7 @@ export function Recruiter() {
               <i />
               {
                 [
-                  "SYNTHETIC TRACKING DEMO",
+                  real ? "RECORDED TRACKING DEMO" : "SYNTHETIC TRACKING DEMO",
                   "ON-DEVICE PERSON DETECTION",
                   "STAFFING SCENARIOS",
                   "BEHIND THE PROJECT",
@@ -357,7 +360,9 @@ export function Recruiter() {
             <p>
               {
                 [
-                  "Change the arrival rate to see a line form. Follow each ID from entry to service.",
+                  real
+                    ? "Watch a reception queue, inspect track IDs or try your own video."
+                    : "Change the arrival rate to see a line form. Follow each ID from entry to service.",
                   "Analyse your own video or webcam with YOLOX-Nano in this browser.",
                   "Test how many counters can meet a five-minute wait target within budget.",
                   "Tracking, measurement and validation.",
@@ -373,7 +378,17 @@ export function Recruiter() {
           )}
         </div>
         {tab === 0 ? (
-          <Demo open={() => go(2)} />
+          <>
+            <div className="compare">
+              <button aria-pressed={real} onClick={() => show(true)}>
+                Clinic video
+              </button>
+              <button aria-pressed={!real} onClick={() => show(false)}>
+                Animated scene
+              </button>
+            </div>
+            {real ? <Clinic open={() => go(2)} /> : <Demo open={() => go(2)} />}
+          </>
         ) : tab === 1 ? (
           <BrowserAI />
         ) : tab === 2 ? (

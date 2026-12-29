@@ -1,3 +1,4 @@
+import { assign } from "./assignment";
 export type Box = [number, number, number, number, number];
 import { contains, type Zone } from "./geometry";
 export type { Zone } from "./geometry";
@@ -52,59 +53,67 @@ export function tracker(zones: Zone[]) {
       tracks: Track[] = [],
       waits: number[] = [],
       services: number[] = [];
+    const accepted: Box[] = [];
     for (const box of [...boxes].sort((a, b) => b[4] - a[4])) {
-      const weak = box[4] < 0.45;
-      if (box[4] < 0.35 || tracks.some((p) => overlap(p.box, box) > 0.55))
-        continue;
-      let prev: Track | undefined,
-        best = weak ? 0.55 : 0.24;
-      for (const p of unused) {
-        if (weak && (p.hits < 2 || t - p.last > 0.5)) continue;
-        const predicted: Box = [...p.box];
-        predicted[0] += p.vx * Math.min(0.6, t - p.last);
-        predicted[1] += p.vy * Math.min(0.6, t - p.last);
-        const score = Math.max(
-          overlap(predicted, box),
-          0.7 * overlap(p.box, box),
-        );
-        if (score > best) {
-          prev = p;
-          best = score;
+      if (box[4] >= 0.35 && !accepted.some((p) => overlap(p, box) > 0.55))
+        accepted.push(box);
+    }
+    for (const weak of [false, true]) {
+      const candidates = accepted.filter((b) => b[4] < 0.45 === weak);
+      if (!candidates.length) continue;
+      const pool = Array.from(unused).filter(
+        (p) => !weak || (p.hits >= 2 && t - p.last <= 0.5),
+      );
+      const scores = candidates.map((box) =>
+        pool.map((p) => {
+          const predicted: Box = [...p.box];
+          const dt = Math.min(0.6, t - p.last);
+          predicted[0] += p.vx * dt;
+          predicted[1] += p.vy * dt;
+          const score = Math.max(
+            overlap(predicted, box),
+            0.7 * overlap(p.box, box),
+          );
+          return score > (weak ? 0.55 : 0.24) ? score : 0;
+        }),
+      );
+      const matches = assign(scores);
+      for (const [i, box] of candidates.entries()) {
+        const prev: Track | undefined = pool[matches[i]];
+        if (!prev && weak) continue;
+        if (prev) unused.delete(prev);
+        const footX = box[0] + box[2] / 2,
+          footY = box[1] + box[3];
+        const zone = zones.findIndex((z) => contains(z, footX, footY));
+        const same = prev?.zone === zone;
+        const track = {
+          id: prev?.id ?? next++,
+          box,
+          hits: (prev?.hits ?? 0) + 1,
+          vy:
+            prev && t > prev.last
+              ? 0.35 * prev.vy +
+                (0.65 * (box[1] + box[3] / 2 - prev.box[1] - prev.box[3] / 2)) /
+                  (t - prev.last)
+              : 0,
+          vx:
+            prev && t > prev.last
+              ? 0.35 * prev.vx +
+                (0.65 * (footX - prev.box[0] - prev.box[2] / 2)) /
+                  (t - prev.last)
+              : 0,
+          zone,
+          since: same ? prev!.since : t,
+          last: t,
+          partial: same ? prev!.partial : !prev,
+        };
+        if (prev && !prev.partial && t - prev.since >= 1) {
+          if (prev.zone === 0 && zone === 1) waits.push(t - prev.since);
+          if (prev.zone === 1 && zone === -1) services.push(t - prev.since);
         }
+        tracks.push(track);
+        active.set(track.id, track);
       }
-      // Weak observations may sustain established IDs but never create a person.
-      if (!prev && weak) continue;
-      if (prev) unused.delete(prev);
-      const footX = box[0] + box[2] / 2,
-        footY = box[1] + box[3];
-      const zone = zones.findIndex((z) => contains(z, footX, footY));
-      const same = prev?.zone === zone;
-      const track = {
-        id: prev?.id ?? next++,
-        box,
-        hits: (prev?.hits ?? 0) + 1,
-        vy:
-          prev && t > prev.last
-            ? 0.35 * prev.vy +
-              (0.65 * (box[1] + box[3] / 2 - prev.box[1] - prev.box[3] / 2)) /
-                (t - prev.last)
-            : 0,
-        vx:
-          prev && t > prev.last
-            ? 0.35 * prev.vx +
-              (0.65 * (footX - prev.box[0] - prev.box[2] / 2)) / (t - prev.last)
-            : 0,
-        zone,
-        since: same ? prev!.since : t,
-        last: t,
-        partial: same ? prev!.partial : !prev,
-      };
-      if (prev && !prev.partial && t - prev.since >= 1) {
-        if (prev.zone === 0 && zone === 1) waits.push(t - prev.since);
-        if (prev.zone === 1 && zone === -1) services.push(t - prev.since);
-      }
-      tracks.push(track);
-      active.set(track.id, track);
     }
     return {
       t,

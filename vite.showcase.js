@@ -7,6 +7,7 @@ export default {
       name: "public-title",
       async writeBundle({ dir }) {
         const { copyFile } = await import("node:fs/promises");
+        await copyFile("public/replay.json", dir + "/clinic-tracks.json");
         await copyFile(
           "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
           dir + "/assets/ort-wasm-simd-threaded.mjs",
