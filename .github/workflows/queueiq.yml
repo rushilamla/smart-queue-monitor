@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      VITE_SUPABASE_URL: https://queueiq.invalid
+      VITE_SUPABASE_URL: https://queueiqtestfixture00.supabase.co
       VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_fixture
     steps:
       - uses: actions/checkout@v4
