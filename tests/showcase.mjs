@@ -70,7 +70,15 @@ try {
       .locator(".readout h3")
       .evaluate((h) => h === document.activeElement),
   );
+  const sidebar = p.locator(".rail");
+  const fullWidth = await sidebar.evaluate((el) => el.offsetWidth);
+  assert.ok(
+    (await p
+      .locator("main")
+      .evaluate((el) => el.getBoundingClientRect().left)) >= fullWidth,
+  );
   await click("Collapse navigation");
+  assert.ok((await sidebar.evaluate((el) => el.offsetWidth)) < fullWidth);
   await click("Expand navigation");
   await p.locator(".flowmap circle").first().waitFor();
   await p.getByLabel("Trail duration").selectOption("5");

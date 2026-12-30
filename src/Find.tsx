@@ -76,6 +76,7 @@ export function Find({
         onClick={open}
       >
         <Search size={17} />
+        <span>Search</span>
       </button>
       <dialog
         className="finderBox"

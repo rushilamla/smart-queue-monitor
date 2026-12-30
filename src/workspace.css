@@ -1,135 +1,110 @@
-/* Full width workspace and grouped navigation */
-.studio .work {
-  margin: 0;
-}
 .studio main {
   width: min(100% - 2 * var(--gutter), 1480px);
 }
 .studio .heading h1 {
   letter-spacing: -0.035em;
 }
+
 .studio .rail {
-  background: #ffffff;
-  border: none;
-  border-bottom: 1px solid #dce4f0;
+  background: white;
 }
-.studio .rail nav button {
-  position: relative;
-}
-.studio .rail nav button[aria-pressed="true"] {
-  color: #164dc5;
-  background: transparent;
-  box-shadow: inset 0 -2px #225ce4;
-}
-.studio .rail nav button:hover {
-  background: #eff4fc;
+.studio .finder span {
+  display: none;
 }
 @media (min-width: 961px) {
-  .studio .rail,
-  .studio.compact .rail {
-    position: static;
-    width: 100%;
-    height: 62px;
-    flex-direction: row;
-    align-items: center;
-    gap: 18px;
-    padding: 0 var(--gutter);
-    overflow: visible;
+  .studio .rail {
+    scrollbar-width: thin;
   }
-  .studio .brandbar,
-  .studio.compact .brandbar {
-    height: auto;
+  .studio .brandbar {
     padding: 0;
-    flex-direction: row;
-    gap: 10px;
   }
   .studio .wordmark {
-    font-size: 19px;
-    gap: 6px;
+    font-size: 21px;
+    gap: 7px;
   }
   .studio .wordmark svg {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
   }
-  .studio .railToggle {
+  .studio:not(.compact) .brandbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 68px 36px;
+    height: 104px;
+  }
+  .studio:not(.compact) .brandbar .wordmark {
+    justify-self: start;
+    padding-left: 6px;
+  }
+  .studio:not(.compact) .brandbar .finder {
+    grid-column: 1/-1;
+    justify-content: flex-start;
+    padding: 9px 11px;
+    gap: 10px;
+    background: #f5f8fd;
+    border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .studio:not(.compact) .brandbar .finder:hover {
+    background: #eaf1ff;
+  }
+  .studio:not(.compact) .finder span {
+    display: inline;
+  }
+  .studio.compact .brandbar {
+    height: 132px;
+    gap: 6px;
+  }
+  .studio .rail nav > div {
+    margin-top: clamp(14px, 2.8vh, 36px);
+  }
+  .studio .rail nav button {
+    height: clamp(34px, 4.8vh, 43px);
+  }
+  .studio .rail .reportSlot {
+    padding-top: 18px;
+  }
+}
+@media (min-width: 961px) and (max-width: 1150px) {
+  .studio:not(.compact) {
+    --gutter: 16px;
+  }
+  .studio:not(.compact) .deskView {
+    grid-template-columns: minmax(0, 1fr) 268px;
+  }
+  .studio .deskView .register {
+    padding-inline: 13px;
+  }
+  .studio .deskView .readout,
+  .studio .deskView .trend {
+    padding: 12px;
+  }
+  .studio .readValues {
+    margin: 12px 0;
+  }
+  .studio .deskView .trend .chart {
+    height: 60px;
+  }
+  .studio .deskView .waitLine {
+    gap: 4px;
+  }
+  .studio .deskView .readValues strong {
+    font-size: 27px;
+  }
+  .studio .monitorStage .controls {
+    padding: 9px;
+    gap: 6px;
+  }
+  .studio .monitorStage .tools button {
     padding: 5px;
   }
-  .studio .rail nav,
-  .studio .rail nav > div {
-    height: 100%;
-    display: flex;
-    align-items: center;
-    margin: 0;
-    gap: 2px;
+  .studio .monitorStage .feed > .bar {
+    top: 6px;
+    right: 6px;
   }
-  .studio .rail nav {
-    flex: 1;
-    justify-content: center;
-    overflow: auto;
-    scrollbar-width: none;
-  }
-  .studio .rail nav > div + div:before {
-    content: "";
-    height: 16px;
-    width: 1px;
-    background: var(--line);
-    margin: 0 6px;
-  }
-  .studio .rail nav small {
-    display: none;
-  }
-  .studio .rail nav button {
-    width: auto;
-    white-space: nowrap;
-    height: 100%;
-    padding: 0 clamp(6px, 0.7vw, 15px);
-    margin: 0;
-    justify-content: center;
-    border-radius: 0;
-    gap: 7px;
-    font-size: 12px;
-    color: #52637d;
-  }
-  .studio .rail nav button svg {
-    width: 16px;
-    height: 16px;
-  }
-  .studio .reportSlot {
-    margin: 0;
-    padding: 0;
-    flex-shrink: 0;
-  }
-  .studio .reportSlot button {
-    font-size: 12px;
-  }
-  .studio.compact .rail nav button {
-    width: 52px;
-  }
-  .studio.compact .rail nav button svg {
-    display: block;
-  }
-}
-@media (min-width: 961px) and (max-width: 1430px) {
-  .studio:not(.compact) .rail nav button svg {
-    display: none;
-  }
-  .studio .rail {
-    gap: 9px;
-  }
-  .studio .rail nav button {
-    padding-inline: 0.55vw;
-  }
-}
-@media (min-width: 961px) and (max-width: 1160px) {
-  .studio .rail .wordmark span {
-    display: none;
-  }
-  .studio .rail nav button {
-    font-size: 11px;
-  }
-  .studio .reportSlot button {
-    font-size: 0;
-    gap: 0;
+  .studio .monitorStage .tag {
+    top: 8px;
+    left: 8px;
   }
 }
 .studio[data-page="0"] .heading {
@@ -617,15 +592,6 @@
   flex-wrap: wrap;
 }
 @media (min-width: 961px) {
-  .studio .rail nav {
-    justify-content: safe center;
-  }
-  .studio .brandbar {
-    gap: 4px;
-  }
-  .studio .rail nav button {
-    padding-inline: clamp(5px, 0.53vw, 13px);
-  }
   .studio .chooser {
     max-width: none;
     margin: 0 auto;
