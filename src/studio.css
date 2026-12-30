@@ -1,23 +1,23 @@
 /* The showcase shell leaves the loopback operator UI independent. */
 .studio {
-  --paper: #0d0f12;
-  --ink: #eff3f9;
-  --muted: #a1aab9;
-  --line: #32363e;
-  --signal: #569cff;
-  --primary: #85baff;
+  --paper: #f5f8fd;
+  --ink: #162640;
+  --muted: #52637d;
+  --line: #dce4f0;
+  --signal: #225ce4;
+  --primary: #164dc5;
   --rail: 204px;
   --gutter: clamp(20px, 2vw, 40px);
-  --surface: #171a1f;
+  --surface: #ffffff;
   --sans: "Inter Variable", sans-serif;
-  color-scheme: dark;
+  color-scheme: light;
   --mono: "SFMono-Regular", Consolas, monospace;
   color: var(--ink);
   background: var(--paper);
   min-height: 100dvh;
 }
 body:has(.studio) {
-  background: #0d0f12;
+  background: #f5f8fd;
 }
 .studio button,
 .studio select {
@@ -27,24 +27,24 @@ body:has(.studio) {
 }
 .studio button:focus-visible,
 .studio :is(a, input, select, summary):focus-visible {
-  outline: 2px solid #569cff;
+  outline: 2px solid #225ce4;
   outline-offset: 3px;
 }
 .studio button:hover,
 .studio button[aria-pressed="true"] {
   color: var(--ink);
-  background: #272b32;
+  background: #eff4fc;
 }
 .studio button.primary,
 .studio .forecastSource .upload {
   color: #fff;
-  background: #1767df;
+  background: #225ce4;
   padding: 12px 16px;
   font-size: 13px;
 }
 .studio button.primary:hover,
 .studio .forecastSource .upload:hover {
-  background: #2473f5;
+  background: #164dc5;
 }
 .studio .primary svg {
   width: 16px;
@@ -61,7 +61,7 @@ body:has(.studio) {
   inset: 0 auto 0 0;
   z-index: 10;
   width: var(--rail);
-  background: #121419;
+  background: #eff4fc;
   color: var(--ink);
   border-right: 1px solid var(--line);
   display: flex;
@@ -102,7 +102,7 @@ body:has(.studio) {
   padding: 6px;
 }
 .studio .railToggle:hover {
-  background: #272b32;
+  background: #eff4fc;
 }
 .studio .rail nav {
   height: auto;
@@ -118,7 +118,7 @@ body:has(.studio) {
   font:
     600 10px "Inter Variable",
     sans-serif;
-  color: #a1aab9;
+  color: #52637d;
   letter-spacing: 0.105em;
   text-transform: uppercase;
   padding: 0 12px 10px;
@@ -132,7 +132,7 @@ body:has(.studio) {
   height: 39px;
   padding: 0 12px;
   margin-bottom: 3px;
-  color: #a1aab9;
+  color: #52637d;
   text-decoration: none;
 }
 .studio .rail nav svg,
@@ -143,11 +143,11 @@ body:has(.studio) {
   stroke-width: 1.7;
 }
 .studio .rail nav button:hover {
-  background: #272b32;
+  background: #eff4fc;
 }
 .studio .rail nav button[aria-pressed="true"] {
-  background: #1b304e;
-  color: #aed1ff;
+  background: #e8f0ff;
+  color: #164dc5;
   font-weight: 600;
 }
 .studio .rail nav button[aria-pressed="true"] svg {
@@ -218,12 +218,12 @@ body:has(.studio) {
   justify-content: start;
 }
 .studio .switcher {
-  background: #272b32;
+  background: #eff4fc;
   padding: 4px;
   border-radius: 7px;
 }
 .studio .switcher button {
-  color: #a1aab9;
+  color: #52637d;
   font-size: 12px;
   padding: 8px 11px;
 }
@@ -232,7 +232,7 @@ body:has(.studio) {
   height: 15px;
 }
 .studio .switcher button[aria-pressed="true"] {
-  background: #383f4a;
+  background: #ffffff;
   box-shadow: 0 1px 3px #2020121c;
   color: var(--ink);
 }
@@ -279,7 +279,7 @@ body:has(.studio) {
 .studio .metrics small {
   display: flex;
   align-items: center;
-  color: #a1aab9;
+  color: #52637d;
   font-size: 12px;
   gap: 8px;
   font-weight: 520;
@@ -298,7 +298,7 @@ body:has(.studio) {
 }
 .studio .metrics em {
   font-size: 11px;
-  color: #a1aab9;
+  color: #52637d;
 }
 .studio[data-page="0"] .metrics small:before,
 .studio[data-page="1"] .metrics small:before,
@@ -316,11 +316,11 @@ body:has(.studio) {
 }
 .studio .metrics > div:nth-child(3) small:before,
 .trackRow [data-zone="1"]:before {
-  background: #56d7b5;
+  background: #15a989;
 }
 .studio .metrics > div:nth-child(4) small:before {
   background: transparent;
-  border: 1.5px solid #a1aab9;
+  border: 1.5px solid #52637d;
 }
 .studio .feed > .bar {
   padding: 12px 16px 12px 20px;
@@ -328,20 +328,20 @@ body:has(.studio) {
 }
 .studio .feed .tools {
   gap: 1px;
-  color: #a1aab9;
+  color: #52637d;
 }
 .studio .tools button {
   padding: 8px;
 }
 .studio .tools button[aria-pressed="true"] {
-  color: #85baff;
-  background: #1b3355;
+  color: #164dc5;
+  background: #e8f0ff;
 }
 .studio .showgrid .screen,
 .studio .screen,
 .studio .map,
 .studio .streams {
-  background: #0d0f12;
+  background: #101c30;
 }
 .studio .tag {
   background: #101216e0;
@@ -353,7 +353,7 @@ body:has(.studio) {
   letter-spacing: 0.06em;
 }
 .studio .tag i {
-  background: #569cff;
+  background: #225ce4;
 }
 .studio .box {
   border-radius: 2px;
@@ -364,7 +364,7 @@ body:has(.studio) {
   gap: 12px;
 }
 .studio .controls button:first-child {
-  background: #1767df;
+  background: #225ce4;
   color: white;
   border-radius: 50%;
   padding: 8px;
@@ -413,10 +413,10 @@ body:has(.studio) {
   font-size: 10px;
 }
 .studio .inspector .bar code {
-  color: #a1aab9;
+  color: #52637d;
 }
 .studio .inspector .trend .bar code {
-  color: #85baff;
+  color: #164dc5;
 }
 .studio .inspector .plotSeek {
   position: absolute;
@@ -429,7 +429,7 @@ body:has(.studio) {
   cursor: crosshair;
 }
 .studio .inspector .trend:focus-within {
-  outline: 2px solid #85baff;
+  outline: 2px solid #164dc5;
   outline-offset: -2px;
 }
 .studio .register {
@@ -462,7 +462,7 @@ body:has(.studio) {
 .studio .trackRow {
   font-size: 12px;
   height: 32px;
-  border-top: 1px solid #272b32;
+  border-top: 1px solid #eff4fc;
 }
 .studio .trackRow span {
   display: flex;
@@ -478,8 +478,8 @@ body:has(.studio) {
   height: 4px;
   background: linear-gradient(
     to right,
-    #569cff var(--score),
-    #32363e var(--score)
+    #225ce4 var(--score),
+    #dce4f0 var(--score)
   );
   border-radius: 1px;
 }
@@ -503,17 +503,17 @@ body:has(.studio) {
   border-radius: 7px;
 }
 .studio .alertBar:not(.hot, .watch) > div:first-child {
-  color: #56d7b5;
+  color: #087561;
 }
 .studio .alertBar.hot {
-  background: #401e23;
-  color: #ff929c;
-  border-color: #823739;
+  background: #fff0ef;
+  color: #b62a34;
+  border-color: #f7b4ad;
 }
 .studio .alertBar.watch {
-  background: #402d13;
-  border-color: #8a6425;
-  color: #ffbc5c;
+  background: #fff5df;
+  border-color: #eac67d;
+  color: #905200;
 }
 .studio .alertBar b {
   font-weight: 580;
@@ -523,7 +523,7 @@ body:has(.studio) {
   padding: 5px 8px;
 }
 .studio .rules {
-  color: #a1aab9;
+  color: #52637d;
 }
 .studio .row {
   border-color: var(--line);
@@ -575,7 +575,7 @@ body:has(.studio) {
   cursor: text;
 }
 .studio .ops button:not(.primary) {
-  color: #a1aab9;
+  color: #52637d;
   padding: 5px 7px;
   font-weight: 480;
 }
@@ -592,14 +592,14 @@ body:has(.studio) {
 .studio .loadCheck,
 .studio .plot,
 .studio .tip {
-  background: #191c22;
+  background: #f5f8fd;
   color: var(--ink);
 }
 .studio .forecast p,
 .studio .tour p,
 .studio .aiPanel b,
 .studio .aiPanel [role="status"] {
-  color: #a1aab9;
+  color: #52637d;
 }
 .studio .forecast .timecards button,
 .studio .chapters button {
@@ -610,12 +610,12 @@ body:has(.studio) {
 .studio .forecast .timecards button[aria-pressed="true"],
 .studio .arena .duel,
 .studio .wall {
-  background: #121419;
-  color: white;
-  border-color: #121419;
+  background: #eff4fc;
+  color: var(--ink);
+  border-color: var(--line);
 }
 .studio .forecast .timecards button[aria-pressed="true"] small {
-  color: #eff3f9;
+  color: #162640;
 }
 .studio .forecast .timecards strong {
   font: 500 42px var(--sans);
@@ -627,33 +627,33 @@ body:has(.studio) {
   border-color: var(--signal);
 }
 .studio .forecast .timecards button:hover:not([aria-pressed="true"]) {
-  background: #272b32;
+  background: #eff4fc;
 }
 .studio .sensor {
-  background: #191c22;
-  border-color: #32363e;
+  background: #f5f8fd;
+  border-color: #dce4f0;
   border-radius: 7px;
-  color: #eff3f9;
+  color: #162640;
 }
 .studio .sensor h3,
 .studio .sensor p,
 .studio .sensor small,
 .studio .duel p {
-  color: #eff3f9;
+  color: #162640;
 }
 .studio .duel h2,
 .studio .duel h3,
 .studio .duel button,
 .studio .cover small {
-  color: #85baff;
+  color: #164dc5;
 }
 .studio .arena .duel button:hover,
 .studio .wall button:hover {
-  background: #272b32;
-  color: white;
+  background: #e0ebff;
+  color: var(--primary);
 }
 .studio .score {
-  border-color: #32363e;
+  border-color: #dce4f0;
 }
 .studio .timecards button,
 .studio .arena button,
@@ -665,22 +665,22 @@ body:has(.studio) {
 }
 .studio .arena button[aria-pressed="true"],
 .studio .forecast > button[aria-pressed="true"] {
-  background: #1b3355;
-  color: #85baff;
+  background: #e8f0ff;
+  color: #164dc5;
 }
 .studio .cover {
-  background: #121419;
+  background: #eff4fc;
   border-radius: 7px;
 }
 .studio .cover h1 {
-  color: #eff3f9;
+  color: #162640;
 }
 .studio .cover p {
-  color: #a1aab9;
+  color: #52637d;
 }
 .studio .cover .primary {
   background: #c6deff;
-  color: #101216;
+  color: #ffffff;
 }
 .studio .cover .primary:hover {
   background: var(--surface);
@@ -728,8 +728,8 @@ body:has(.studio) {
   line-height: 1.7;
 }
 .studio th {
-  background: #191c22;
-  color: #a1aab9;
+  background: #f5f8fd;
+  color: #52637d;
 }
 .studio td,
 .studio th {
@@ -745,7 +745,7 @@ body:has(.studio) {
   color: var(--ink);
 }
 .studio .aiOptions button {
-  background: #0d0f12;
+  background: #f5f8fd;
 }
 .studio .chooser {
   max-width: 840px;
@@ -1096,14 +1096,14 @@ body:has(.studio) {
   color: inherit;
 }
 .studio button.trackRow:is(:hover, [aria-pressed="true"]) {
-  background: #1b3355;
-  color: #85baff;
+  background: #e8f0ff;
+  color: #164dc5;
 }
 .studio .pinNote {
   display: block;
   font-size: 11px;
   margin-top: 6px;
-  color: #a1aab9;
+  color: #52637d;
 }
 .studio .pinNote button {
   font-size: inherit;
@@ -1124,17 +1124,17 @@ body:has(.studio) {
 }
 .studio .hourBars i {
   flex: 1;
-  background: #56d7b5;
+  background: #15a989;
 }
 .studio .hourBars i[data-hit="true"] {
   background: #dc602e;
 }
 .studio .sensor meter::-webkit-meter-bar {
-  background: #32363e;
+  background: #dce4f0;
   border: none;
 }
 .studio .sensor meter::-webkit-meter-optimum-value {
-  background: #56d7b5;
+  background: #15a989;
 }
 .studio .sensor:has(.danger) meter::-webkit-meter-optimum-value {
   background: #d25525;
@@ -1145,8 +1145,8 @@ body:has(.studio) {
   gap: 8px;
 }
 .studio .ticketBanner {
-  background: #202731;
-  color: #eff3f9;
+  background: #eff4fc;
+  color: #162640;
   border-radius: 6px;
   mask:
     radial-gradient(circle at left, transparent 8px, black 9px) left/51% 100%
@@ -1155,7 +1155,7 @@ body:has(.studio) {
       no-repeat;
 }
 .studio .ticketBanner.called {
-  background: #113c34;
+  background: #e1f7f1;
 }
 .studio .ticketBanner strong {
   color: inherit;
@@ -1169,11 +1169,11 @@ body:has(.studio) {
   color: inherit;
 }
 .studio .tokenList b {
-  background: #191c22;
-  color: #eff3f9;
+  background: #f5f8fd;
+  color: #162640;
 }
 .studio .twin svg {
-  background: #0d0f12;
+  background: #101c30;
 }
 @media (max-width: 960px) {
   .studio .mobileReports {
@@ -1252,7 +1252,7 @@ body:has(.studio) {
     textarea,
     select
   ) {
-  background: #101216;
+  background: #ffffff;
   color: var(--ink);
   border-color: var(--line);
 }
@@ -1261,10 +1261,10 @@ body:has(.studio) {
 }
 .studio .rail nav button:hover,
 .studio .myReports:hover {
-  background: #282d35;
+  background: #dce4f0;
 }
 .studio .switcher {
-  background: #171a1f;
+  background: #edf2fa;
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 3px;
@@ -1283,27 +1283,27 @@ body:has(.studio) {
   width: 34px;
   height: 34px;
   border-radius: 6px;
-  background: #202632;
-  color: #82afff;
+  background: #e8f0ff;
+  color: #164dc5;
 }
 .studio .metrics > div:nth-child(2) > span {
-  color: #ffbe59;
-  background: #302819;
+  color: #9e5c05;
+  background: #fff5df;
 }
 .studio .metrics > div:nth-child(3) > span {
-  color: #55dfbf;
-  background: #142e2a;
+  color: #087561;
+  background: #e1f7f1;
 }
 .studio .metrics > div:nth-child(4) > span {
-  color: #bcbfc9;
-  background: #252830;
+  color: #344968;
+  background: #eff4fc;
 }
 .studio .metrics section small:before {
   display: none;
 }
 .studio .metrics small {
   font-size: 13px;
-  color: #ced4dc;
+  color: #344968;
 }
 .studio .metrics strong {
   font-weight: 600;
@@ -1313,15 +1313,15 @@ body:has(.studio) {
   padding: 9px 14px;
 }
 .studio .controls {
-  background: #14171c;
+  background: #ffffff;
 }
 .studio .controls button:first-child {
-  background: #e2e8f0;
-  color: #0d1015;
+  background: #e6edf8;
+  color: #182e5e;
 }
 .studio .inspector .link:hover,
 .studio .aiOptions button:hover {
-  background: #202733;
+  background: #eff4fc;
 }
 .studio .chart text {
   fill: var(--muted);
@@ -1330,38 +1330,38 @@ body:has(.studio) {
 .studio .chart small,
 .studio .ends,
 .studio .controls code {
-  color: #b6bfcc;
+  color: #52637d;
 }
 .studio .forecast .timecards button[aria-pressed="true"] {
-  background: #17283f;
-  border-color: #478bef;
+  background: #e8f0ff;
+  border-color: #316fee;
 }
 .studio .sensor {
-  background: #1b2028;
+  background: #ffffff;
 }
 .studio .sensor meter::-webkit-meter-bar {
-  background: #303945;
+  background: #dce4f0;
 }
 .studio .aiOptions button {
-  background: #13161b;
+  background: #ffffff;
 }
 .studio .cover .primary {
-  background: #1767df;
+  background: #225ce4;
   color: white;
 }
 .studio .cover .primary:hover {
-  background: #2473f5;
+  background: #164dc5;
 }
 .studio .ticketBanner strong {
   letter-spacing: 0.01em;
 }
 .studio .practiceGrid .ticketBanner:nth-child(2) {
-  background: #182a43;
-  color: #9ac6ff;
+  background: #e8f0ff;
+  color: #164dc5;
 }
 .studio .practiceGrid .ticketBanner.called {
-  background: #113c34;
-  color: #79efd1;
+  background: #e1f7f1;
+  color: #087561;
 }
 @media (max-width: 1250px) {
   .studio .metrics > div > span {
@@ -1393,7 +1393,7 @@ body:has(.studio) {
 .studio .alertBar button:hover,
 .studio .summary,
 .studio .lanes > div {
-  background: #232a34;
+  background: #eff4fc;
 }
 .studio .saveReport,
 .studio .deskLink a {
@@ -1403,15 +1403,15 @@ body:has(.studio) {
   color: var(--ink);
 }
 .studio .plot svg {
-  background: repeating-linear-gradient(transparent 0 24%, #353c46 24% 25%);
+  background: repeating-linear-gradient(transparent 0 24%, #dce4f0 24% 25%);
 }
 body:has(.studio) .library,
 .studio dialog {
-  color-scheme: dark;
-  --muted: #acb6c5;
-  --line: #333b48;
-  color: #eff3f9;
-  background: #171a1f;
+  color-scheme: light;
+  --muted: #52637d;
+  --line: #dce4f0;
+  color: #162640;
+  background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 10px;
 }
@@ -1419,13 +1419,13 @@ body:has(.studio) .library :is(input, details) {
   border-color: var(--line);
 }
 body:has(.studio) .library [role="status"] {
-  color: #56d7b5;
+  color: #087561;
 }
 body:has(.studio) .library [role="alert"] {
-  color: #ff929c;
+  color: #b62a34;
 }
 body:has(.studio) .library a {
-  color: #85baff;
+  color: #164dc5;
 }
 body:has(.studio) .library button:hover {
   background: #27374d;

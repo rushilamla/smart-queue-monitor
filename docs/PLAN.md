@@ -68,3 +68,5 @@ The public console now uses a graphite palette, Inter typography and blue contro
 ## Replay workspace
 
 The public app now has a horizontal navigation bar and workspace search. Clinic footage and simulated scenes share a time-aligned inspector and three occupancy lanes. The clinic count log pauses playback at a selected change. The video picker accepts local file drops. Browser tests cover event seeking, keyboard search, track selection and inspector visibility.
+
+The replay workspace uses white panels, blue navigation and controls, and dark overlays for readability on camera footage. Queue and service zones retain their amber and teal indicators.

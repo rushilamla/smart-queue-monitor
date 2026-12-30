@@ -86,8 +86,8 @@ function Backtest({
       </p>
       <div className="plot">
         <div>
-          <b style={{ color: "#63a9ff" }}>Predicted</b> ·{" "}
-          <b style={{ color: "#43d6b5" }}>Actual</b> · Last {points.length}{" "}
+          <b style={{ color: "#225ce4" }}>Predicted</b> ·{" "}
+          <b style={{ color: "#087561" }}>Actual</b> · Last {points.length}{" "}
           tests · 0–{Math.ceil(max)} {unit}
         </div>
         <svg
@@ -100,7 +100,7 @@ function Backtest({
               key={k}
               points={line(k)}
               fill="none"
-              stroke={k === "actual" ? "#43d6b5" : "#63a9ff"}
+              stroke={k === "actual" ? "#087561" : "#225ce4"}
               strokeWidth="2.5"
               strokeLinejoin="round"
             />

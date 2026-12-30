@@ -458,11 +458,11 @@ export function Recruiter() {
               >
                 <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
                   <path
-                    fill="#428bff"
+                    fill="#225ce4"
                     fillRule="evenodd"
                     d="M4 4H36V28H28V12H12V28H20V36H4Z"
                   />
-                  <path fill="#a5d2ff" d="M18 18H26L38 36H30Z" />
+                  <path fill="#69a3ff" d="M18 18H26L38 36H30Z" />
                 </svg>
                 <span>QueueIQ</span>
               </button>

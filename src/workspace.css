@@ -9,20 +9,20 @@
   letter-spacing: -0.035em;
 }
 .studio .rail {
-  background: #111318;
+  background: #ffffff;
   border: none;
-  border-bottom: 1px solid #282d35;
+  border-bottom: 1px solid #dce4f0;
 }
 .studio .rail nav button {
   position: relative;
 }
 .studio .rail nav button[aria-pressed="true"] {
-  color: #e6f0ff;
+  color: #164dc5;
   background: transparent;
-  box-shadow: inset 0 -2px #539bff;
+  box-shadow: inset 0 -2px #225ce4;
 }
 .studio .rail nav button:hover {
-  background: #1c222c;
+  background: #eff4fc;
 }
 @media (min-width: 961px) {
   .studio .rail,
@@ -88,7 +88,7 @@
     border-radius: 0;
     gap: 7px;
     font-size: 12px;
-    color: #aeb6c4;
+    color: #52637d;
   }
   .studio .rail nav button svg {
     width: 16px;
@@ -148,7 +148,7 @@
   margin: 0;
 }
 .monitorMark {
-  color: #8797ac;
+  color: #52637d;
 }
 .studio .heading .primary {
   padding: 10px 14px;
@@ -157,7 +157,7 @@
 .studio .deskView {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(302px, 25vw, 388px);
-  background: #111418;
+  background: #ffffff;
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;
@@ -217,8 +217,8 @@
   width: min(100%, 140vh) !important;
 }
 .studio .monitorStage .controls {
-  background: #15181e;
-  border-bottom: 1px solid #282c34;
+  background: #ffffff;
+  border-bottom: 1px solid #dce4f0;
   padding: 10px 16px;
 }
 .studio .monitorStage .controls input {
@@ -228,7 +228,7 @@
   border: 0;
   border-left: 1px solid var(--line);
   border-radius: 0;
-  background: #14171c;
+  background: #ffffff;
   display: flex;
   gap: 0;
   min-width: 0;
@@ -237,7 +237,7 @@
   background: transparent;
   padding: 16px 20px;
   border: 0;
-  border-bottom: 1px solid #292e36;
+  border-bottom: 1px solid #dce4f0;
 }
 .studio .deskView .trend .chart {
   height: clamp(62px, 6vw, 98px);
@@ -245,7 +245,7 @@
 }
 .studio .deskView .trend h3 {
   font-size: 13px;
-  color: #b5becd;
+  color: #52637d;
 }
 .studio .deskView .trend .bar code {
   font-size: 11px;
@@ -253,7 +253,7 @@
 }
 .studio .deskView .readout {
   padding: 21px 20px 16px;
-  border-bottom: 1px solid #292e36;
+  border-bottom: 1px solid #dce4f0;
 }
 .readout h3,
 .waitLine,
@@ -267,7 +267,7 @@
   color: var(--signal);
 }
 .readout .bar code {
-  color: #bac8da;
+  color: #52637d;
 }
 .readValues {
   margin: 20px 0 18px;
@@ -278,7 +278,7 @@
 }
 .readValues > div + div {
   padding-left: 7%;
-  border-left: 1px solid #30343c;
+  border-left: 1px solid #dce4f0;
 }
 .readValues strong {
   display: block;
@@ -289,19 +289,19 @@
 }
 .readValues span {
   font-size: 12px;
-  color: #bbc3cf;
+  color: #52637d;
   display: block;
   margin-top: 8px;
 }
 .readValues > div:nth-child(2) strong {
-  color: #ffbf67;
+  color: #9e5c05;
 }
 .readValues > div:nth-child(3) strong {
-  color: #58dec4;
+  color: #087561;
 }
 .waitLine {
   font-size: 12px;
-  color: #c4ccd9;
+  color: #52637d;
 }
 .waitLine small {
   margin-left: auto;
@@ -313,19 +313,19 @@
 }
 .inspectTabs {
   gap: 18px;
-  border-bottom: 1px solid #30343c;
+  border-bottom: 1px solid #dce4f0;
 }
 .studio .inspectTabs button {
   height: 46px;
   font-size: 13px;
   border-radius: 0;
-  color: #a1abba;
+  color: #52637d;
   padding: 0;
 }
 .studio .inspectTabs button[aria-pressed="true"] {
-  box-shadow: inset 0 -2px #5a9eff;
+  box-shadow: inset 0 -2px #225ce4;
   background: none;
-  color: #eff5ff;
+  color: #164dc5;
 }
 .studio .deskView button.trackRow {
   height: 34px;
@@ -348,35 +348,35 @@
   justify-content: start;
   font-size: 12px;
   gap: 14px;
-  border-top: 1px solid #282d36;
+  border-top: 1px solid #dce4f0;
   width: 100%;
   border-radius: 0;
 }
 .eventLog code {
-  color: #83b8ff;
+  color: #164dc5;
 }
 .studio .deskView .inspector .link {
   border-top: 1px solid var(--line);
-  color: #91bfff;
+  color: #164dc5;
   padding: 14px 20px;
 }
 .timeline {
   --label: 68px;
   position: relative;
   padding: 13px 20px 16px 16px;
-  background: #111419;
+  background: #f5f8fd;
   user-select: none;
 }
 .ruler {
   margin-left: var(--label);
   display: flex;
   justify-content: space-between;
-  color: #9aa5b4;
+  color: #52637d;
   font: 10px var(--mono);
   height: 22px;
   background: repeating-linear-gradient(
       to right,
-      #353e4a 0 1px,
+      #95a9ca 0 1px,
       transparent 1px calc(100% / 48)
     )
     bottom / 100% 5px no-repeat;
@@ -385,22 +385,22 @@
   display: grid;
   grid-template-columns: var(--label) 1fr;
   align-items: center;
-  color: #aebacc;
+  color: #52637d;
   line-height: 22px;
   font-size: 11px;
 }
 .lane svg {
   width: 100%;
   height: 17px;
-  fill: #548ded;
-  background: #1e242e;
+  fill: #316fee;
+  background: #e6edf8;
   border-radius: 2px;
 }
 .lane:nth-child(3) svg {
-  fill: #edb45a;
+  fill: #e19930;
 }
 .lane:nth-child(4) svg {
-  fill: #3fbfa7;
+  fill: #12a789;
 }
 .scrub {
   position: absolute;
@@ -422,13 +422,13 @@
   position: absolute;
   height: 100%;
   width: 1px;
-  background: #fff;
+  background: #132b54;
 }
 .scrub i:before {
   content: "";
   position: absolute;
   border: 5px solid transparent;
-  border-top: 7px solid white;
+  border-top: 7px solid #132b54;
   left: -4.5px;
 }
 .scrub output {
@@ -436,8 +436,8 @@
   top: -20px;
   transform: translate(-50%, -50%);
   padding: 6px 10px;
-  background: #f0f5ff;
-  color: #101319;
+  background: #14284b;
+  color: white;
   font-size: 11px;
   border-radius: 4px;
   white-space: nowrap;
@@ -544,7 +544,7 @@
 
 .studio .finder {
   padding: 7px;
-  color: #a1abba;
+  color: #52637d;
 }
 .studio .finderBox {
   padding: 0;
@@ -588,15 +588,15 @@
   text-align: left;
 }
 .studio .results button[data-current="true"] {
-  background: #203653;
-  color: #d1e5ff;
+  background: #e8f0ff;
+  color: #164dc5;
 }
 .results small {
   display: block;
   margin: 12px;
   font-size: 11px;
   font-weight: 600;
-  color: #96a3b7;
+  color: #52637d;
 }
 .studio main :is(h2, h3, summary)[tabindex="-1"]:focus-visible {
   outline: 2px solid var(--signal);
@@ -606,11 +606,11 @@
   pointer-events: none;
 }
 .studio .aiOptions .dropVideo {
-  border: 1px dashed #54647b;
-  background: #121922;
+  border: 1px dashed #95a9ca;
+  background: #f5f8fd;
 }
 .studio .aiOptions .dropVideo:is(:hover, [data-over="true"]) {
-  background: #192b44;
+  background: #e8f0ff;
   border-color: #68a9ff;
 }
 .studio .heading .bar {
@@ -786,4 +786,52 @@
     max-width: 49%;
     font-size: 11px;
   }
+}
+
+.studio .deskView {
+  box-shadow: 0 4px 16px #18396808;
+}
+.studio .monitorStage .controls button:first-child {
+  background: var(--signal);
+  color: white;
+}
+.studio .monitorStage .tools button:hover {
+  background: #284e8b;
+  color: white;
+}
+.studio .switcher button[aria-pressed="true"] {
+  color: var(--primary);
+}
+.studio .streams > .bar button:hover {
+  color: #143765;
+}
+.studio .sensor .danger {
+  color: #b6242d;
+}
+.studio .sensor .ok {
+  color: #087561;
+}
+.studio .rail nav button[aria-pressed="true"] {
+  border-color: transparent;
+}
+.studio .sensor strong,
+.studio .cover button:not(.primary) {
+  color: var(--ink);
+}
+.studio .sensor .stale {
+  color: var(--muted);
+}
+.studio .cover {
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.studio .cover button:not(.primary) {
+  border: 1px solid var(--line);
+}
+.studio .switcher button[aria-pressed="true"] {
+  box-shadow: 0 1px 3px #132c5826;
+}
+.studio .switcher {
+  background: #edf2fa;
 }
