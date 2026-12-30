@@ -1,6 +1,5 @@
 import {
   Github,
-  ChevronRight,
   BookOpen,
   PanelLeftClose,
   PanelLeftOpen,
@@ -455,11 +454,12 @@ export function Recruiter() {
                 onClick={() => go(0)}
               >
                 <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                  <g stroke="currentColor" strokeWidth="4.7">
-                    <path d="M34 19a15 15 0 1 0-15 15" />
-                    <path d="M25 26a9 9 0 1 1 2-10" />
-                  </g>
-                  <path fill="#e6582d" d="M18 18h10l11 19H29Z" />
+                  <path
+                    fill="#428bff"
+                    fillRule="evenodd"
+                    d="M4 4H36V28H28V12H12V28H20V36H4Z"
+                  />
+                  <path fill="#a5d2ff" d="M18 18H26L38 36H30Z" />
                 </svg>
                 <span>QueueIQ</span>
               </button>
@@ -510,6 +510,9 @@ export function Recruiter() {
                 </div>
               ))}
             </nav>
+            <div className="reportSlot">
+              <ReportButton />
+            </div>
             <a
               className="repo"
               href="https://github.com/rushilamla/smart-queue-monitor"
@@ -522,13 +525,6 @@ export function Recruiter() {
             </a>
           </header>
           <div className="work">
-            <div className="utility">
-              <div>
-                {groups.find((g) => g.ids.includes(tab))?.name} <ChevronRight />{" "}
-                <b>{tabs[tab] ?? "Product tour"}</b>
-              </div>
-              <ReportButton />
-            </div>
             <main>
               {tab === 8 ? (
                 <Tour go={go} />

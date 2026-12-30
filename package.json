@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
-    "@fontsource-variable/newsreader": "^6.0.2",
     "@supabase/supabase-js": "^2.121.0",
     "lucide-react": "^0.540.0",
     "onnxruntime-web": "^1.22.0",

@@ -39,7 +39,6 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
-import "@fontsource-variable/newsreader";
 import "./studio.css";
 import {
   defaults,
@@ -475,7 +474,7 @@ export function Chart({
           <path
             key={y}
             d={"M0 " + y + "h500"}
-            stroke="#dae1ec"
+            stroke="var(--line,#dae1ec)"
             strokeDasharray="5 4"
           />
         ))}
