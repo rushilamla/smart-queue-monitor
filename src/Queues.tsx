@@ -437,6 +437,26 @@ function Practice() {
         Try both sides of a three-minute service desk. Join as a visitor, then
         advance the line as staff.
       </p>
+      <ol className="ticketPath" aria-label="Practice queue order">
+        {[41, 42, 43, ...(joined ? [mine] : [])].map((n) => (
+          <li
+            key={n}
+            data-mine={n === mine}
+            aria-current={called === n ? "step" : undefined}
+          >
+            <b>{token(n)}</b>
+            <small>
+              {n < called
+                ? "Served"
+                : n === called
+                  ? "At desk"
+                  : n === mine
+                    ? "Your ticket"
+                    : "Waiting"}
+            </small>
+          </li>
+        ))}
+      </ol>
       <div className="practiceGrid">
         <div className="ticketBanner">
           <small>STAFF · NOW SERVING</small>

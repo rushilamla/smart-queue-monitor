@@ -6,8 +6,8 @@ export function Tour({ go }: { go: (n: number) => void }) {
     <div className="tour">
       <section className="cover">
         <div>
-          <small>QUEUEIQ · INTERACTIVE CASE STUDY</small>
-          <h1>From a queue to a staffing decision.</h1>
+          <small>PRODUCT TOUR</small>
+          <h1>When should you open another counter?</h1>
           <p>
             Follow a visitor through a service desk, forecast arrivals and test
             a staffing plan. Explore without a camera or account.
@@ -27,6 +27,7 @@ export function Tour({ go }: { go: (n: number) => void }) {
           aria-label="Silent walkthrough of synthetic queue tracking, demand forecasting, operations and staffing"
         />
       </section>
+      <h2 className="chapterTitle">Explore the workflow</h2>
       <div className="chapters">
         {[
           [

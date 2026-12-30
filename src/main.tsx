@@ -711,6 +711,28 @@ export function Lab() {
             />
             <SlidersHorizontal />
           </div>
+          {import.meta.env.MODE === "showcase" && (
+            <div className="labTools">
+              <button
+                onClick={() => {
+                  R(90);
+                  S(120);
+                  B(2);
+                  P(4);
+                  split(false);
+                  setCost(150);
+                  setBudget(1200);
+                  U(false);
+                  closeLast(false);
+                  setLimit(0);
+                  M(0);
+                }}
+              >
+                Reset scenario
+              </button>
+              <span>{chosen.hits}/30 hours on target</span>
+            </div>
+          )}
           {(
             [
               [rate, R, "Arrivals / hour", 10, 180],

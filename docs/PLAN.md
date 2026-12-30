@@ -67,6 +67,8 @@ The public console now uses a graphite palette, Inter typography and blue contro
 
 ## Replay workspace
 
-The public app now has a collapsible desktop sidebar, mobile tabs and workspace search. Clinic footage and simulated scenes share a time-aligned inspector and three occupancy lanes. The clinic count log pauses playback at a selected change. The video picker accepts local file drops. Browser tests cover event seeking, keyboard search, track selection and inspector visibility.
+The public app now has a collapsible desktop sidebar, mobile tabs and workspace search. Clinic footage and simulated scenes share a synchronized inspector and a single playback bar. The clinic count log pauses playback at a selected change. The video picker accepts local file drops. Browser tests cover event seeking, keyboard search, track selection and inspector visibility.
 
 The replay workspace uses white panels, blue navigation and controls, and dark overlays for readability on camera footage. Queue and service zones retain their amber and teal indicators.
+
+The public workspace now includes a camera attention filter, practice ticket order, relative forecast volumes, a scenario reset, a staffing layout preview and section links in project notes. The video and simulated scene use their native playback bars without a second timeline.

@@ -1,4 +1,4 @@
-import { Readout, Timeline } from "./Replay";
+import { Readout } from "./Replay";
 import { Find } from "./Find";
 import {
   LayoutGrid,
@@ -277,17 +277,6 @@ function Demo({ open }: { open: () => void }) {
                 <b>2×</b>
               </div>
             </section>
-            <Timeline
-              feed={{
-                rows,
-                time: now.t,
-                duration: 120,
-                seek: (t) => {
-                  play(false);
-                  tick(Math.round(t * 10));
-                },
-              }}
-            />
           </div>
           <div className="side inspector">
             <Readout time={now.t} now={now} waits={waits} />
@@ -329,39 +318,61 @@ function Demo({ open }: { open: () => void }) {
   );
 }
 function Notes() {
+  const doc = React.useRef<HTMLElement>(null);
+  const [titles, list] = useState<HTMLHeadingElement[]>([]);
+  useEffect(() => {
+    list(Array.from(doc.current!.querySelectorAll("h3")));
+  }, []);
   return (
-    <section className="card panel notes">
-      <Vision />
-      <PilotPanel />
-      <Validation />
-      {[
-        [
-          "What you can try here",
-          "The default clinic video streams from the original GitHub repository. Switch to Animated scene to change arrival rates. Synthetic bounding boxes enter the same TypeScript tracking and zone logic used by the local application. Live AI uses YOLOX-Nano with ONNX Runtime Web and processes webcam or video pixels on this device. The tracking demo needs no permissions.",
-        ],
-        [
-          "How the local application works",
-          "A Python FastAPI worker runs YOLOv8n on video or webcam frames. Motion prediction and box overlap maintain temporary IDs. Each person’s bottom centre determines polygon occupancy. The local edition also supports WebRTC phone pairing, two feeds and opt-in SQLite snapshots.",
-        ],
-        [
-          "How waiting is measured",
-          "Time from entering the queue to reaching service is recorded separately from time at the desk. A person first seen in a zone has an unknown start time. Lost tracks are excluded from completed durations. Detection and intent can differ.",
-        ],
-        [
-          "Measured limitation · 1.08 people per frame",
-          "The following result covers the local YOLOv8n model only. A local check of 13 visually reviewed frames from one reception clip produced a mean absolute count error of 1.08 people, with a signed bias of −1.08. Occlusion contributed to missed people. These provisional labels do not establish general accuracy or wait prediction performance.",
-        ],
-        [
-          "Simulation assumptions",
-          "Each plan uses the same 30 random seeds, Poisson arrivals and uniformly distributed service durations from half to 1.5 times the configured mean. The objective is the least expensive plan within budget where at least 95% of arrivals begin service within five minutes in 27 of 30 trials. Walkouts are treated as misses. Results are illustrative.",
-        ],
-      ].map(([h, p]) => (
-        <article key={h}>
-          <h3>{h}</h3>
-          <p>{p}</p>
-        </article>
-      ))}
-    </section>
+    <div className="guide">
+      <aside>
+        <h3>On this page</h3>
+        {titles.map((target, i) => (
+          <button
+            key={i}
+            onClick={() => {
+              target.tabIndex = -1;
+              target.focus({ preventScroll: true });
+              target.scrollIntoView({ block: "start" });
+            }}
+          >
+            {target.textContent?.split(" · ")[0]}
+          </button>
+        ))}
+      </aside>
+      <section ref={doc} className="card panel notes">
+        <Vision />
+        <PilotPanel />
+        <Validation />
+        {[
+          [
+            "What you can try here",
+            "The default clinic video streams from the original GitHub repository. Switch to Animated scene to change arrival rates. Synthetic bounding boxes enter the same TypeScript tracking and zone logic used by the local application. Live AI uses YOLOX-Nano with ONNX Runtime Web and processes webcam or video pixels on this device. The tracking demo needs no permissions.",
+          ],
+          [
+            "How the local application works",
+            "A Python FastAPI worker runs YOLOv8n on video or webcam frames. Motion prediction and box overlap maintain temporary IDs. Each person’s bottom centre determines polygon occupancy. The local edition also supports WebRTC phone pairing, two feeds and opt-in SQLite snapshots.",
+          ],
+          [
+            "How waiting is measured",
+            "Time from entering the queue to reaching service is recorded separately from time at the desk. A person first seen in a zone has an unknown start time. Lost tracks are excluded from completed durations. Detection and intent can differ.",
+          ],
+          [
+            "Measured limitation · 1.08 people per frame",
+            "The following result covers the local YOLOv8n model only. A local check of 13 visually reviewed frames from one reception clip produced a mean absolute count error of 1.08 people, with a signed bias of −1.08. Occlusion contributed to missed people. These provisional labels do not establish general accuracy or wait prediction performance.",
+          ],
+          [
+            "Simulation assumptions",
+            "Each plan uses the same 30 random seeds, Poisson arrivals and uniformly distributed service durations from half to 1.5 times the configured mean. The objective is the least expensive plan within budget where at least 95% of arrivals begin service within five minutes in 27 of 30 trials. Walkouts are treated as misses. Results are illustrative.",
+          ],
+        ].map(([h, p]) => (
+          <article key={h}>
+            <h3>{h}</h3>
+            <p>{p}</p>
+          </article>
+        ))}
+      </section>
+    </div>
   );
 }
 const groups = [

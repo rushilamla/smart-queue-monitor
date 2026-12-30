@@ -254,6 +254,16 @@ function Panel({ wait }: { wait: boolean }) {
               >
                 <span>Next {v.minutes} min</span>
                 <strong>{Math.round(v.point)}</strong>arrivals{" "}
+                <span className="forecastScale" aria-hidden="true">
+                  <i
+                    style={{
+                      width:
+                        (100 * v.point) /
+                          Math.max(1, ...demand.map((d) => d.point)) +
+                        "%",
+                    }}
+                  />
+                </span>
                 <small>
                   90% range · {v.low}–{v.high}
                 </small>

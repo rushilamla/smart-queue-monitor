@@ -1,7 +1,7 @@
 import { Insights } from "./Insights";
 import React, { useMemo, useState } from "react";
 import { ArrowRight, PanelRightClose, PanelRightOpen } from "lucide-react";
-import { Timeline, Changes, Readout } from "./Replay";
+import { Changes, Readout } from "./Replay";
 import { Feed, useSource, demo, clock } from "./feed";
 import { defaults } from "./domain";
 import { Analytics, Chart } from "./main";
@@ -61,7 +61,6 @@ export function Clinic({ open }: { open: () => void }) {
                 now.tracks.some((p) => p.id === pinned) ? pinned : undefined
               }
             />
-            <Timeline feed={feed} />
           </div>
           <aside className="side inspector">
             <Readout {...{ now, time, waits }} ready={!!rows.length} />

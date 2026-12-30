@@ -57,7 +57,7 @@ try {
   assert.ok(
     await p.locator("video").evaluate((v) => v.paused && v.currentTime > 0),
   );
-  await p.getByLabel("Inspect replay time").press("End");
+  await p.getByLabel("Seek video").press("End");
   await click("Active tracks");
   await click("Hide inspector");
   assert.equal(await p.locator(".inspector").isVisible(), false);
@@ -210,6 +210,10 @@ try {
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.getByText("Weekly operations report").waitFor();
   assert.equal(await p.locator(".sensor").count(), 4);
+  await p.locator(".reviewOnly").click();
+  assert.ok((await p.locator(".sensor .stale").count()) >= 1);
+  assert.equal(await p.locator(".sensor .ok").count(), 0);
+  await p.locator(".reviewOnly").click();
   await p.getByLabel("Filter location").selectOption("North campus");
   assert.equal(await p.locator(".sensor").count(), 2);
   assert.ok(
@@ -272,6 +276,7 @@ try {
   await p.getByText(/Round 2/).waitFor();
   await click("Queues");
   await click("Join practice queue");
+  await p.locator(".ticketPath [data-mine=true]").waitFor();
   for (let i = 0; i < 3; i++) await click("Finish & call next");
   await p.getByText("Your turn · Go to the desk").waitFor();
   assert.ok(

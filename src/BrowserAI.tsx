@@ -1,3 +1,4 @@
+import { Play } from "lucide-react";
 const PublishCount = React.lazy(() =>
   import("./Enterprise").then((m) => ({ default: m.PublishCount })),
 );
@@ -532,7 +533,7 @@ export function BrowserAI() {
         sent to a server. Use only video you have permission to analyse.
       </p>
       {dropError && <p role="alert">{dropError}</p>}
-      <h3 className="clipsTitle">Sample footage</h3>
+      <h3 className="clipsTitle">Try a sample video</h3>
       <p>Stream a pedestrian scene from Wikimedia Commons.</p>
       <div>
         <button
@@ -545,6 +546,7 @@ export function BrowserAI() {
             })
           }
         >
+          <Play size={15} />
           Street crossing · 15s
         </button>
         <a href="https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm">
@@ -566,6 +568,7 @@ export function BrowserAI() {
             })
           }
         >
+          <Play size={15} />
           Shibuya · 59s
         </button>
         <a href="https://commons.wikimedia.org/wiki/File:Shibuya_Crossing,_Tokyo,_Japan_(video).webm">

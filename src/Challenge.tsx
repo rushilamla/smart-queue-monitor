@@ -62,6 +62,11 @@ export function Challenge() {
             </button>
           ))}
         </div>
+        <div className="budgetStrip" aria-hidden="true">
+          {Array.from({ length: max }, (_, i) => (
+            <i key={i} data-used={i < counters} />
+          ))}
+        </div>
         <p>
           Hourly spend{" "}
           <strong>
@@ -134,6 +139,66 @@ export function Challenge() {
           </>
         ) : (
           <>
+            <div
+              className="counterSketch"
+              aria-label={
+                counters +
+                " counters, " +
+                (separate ? "separate lines" : "shared line")
+              }
+              role="img"
+            >
+              <svg viewBox="0 0 360 104">
+                {Array.from({ length: counters }, (_, i) => {
+                  const x = 180 + (i - (counters - 1) / 2) * 45;
+                  return (
+                    <g key={i}>
+                      <path
+                        d={"M" + x + " 42 V52 L" + (separate ? x : 180) + " 68"}
+                        stroke="#8aafe9"
+                        strokeWidth="1.6"
+                        fill="none"
+                        strokeDasharray="3 3"
+                      />
+                      <rect
+                        x={x - 19}
+                        y={8}
+                        width="38"
+                        height="32"
+                        rx="6"
+                        fill="#225ce4"
+                      />
+                      <text
+                        x={x}
+                        y="28"
+                        textAnchor="middle"
+                        fontSize="12"
+                        fill="white"
+                      >
+                        C{i + 1}
+                      </text>
+                    </g>
+                  );
+                })}
+                {Array.from(
+                  { length: separate ? Math.min(9, counters * 3) : 9 },
+                  (_, i) => (
+                    <circle
+                      key={i}
+                      r="5"
+                      cx={
+                        180 +
+                        (separate
+                          ? ((i % counters) - (counters - 1) / 2) * 45
+                          : (i - 4) * 16)
+                      }
+                      cy={separate ? 67 + Math.floor(i / counters) * 12 : 78}
+                      fill="#5878aa"
+                    />
+                  ),
+                )}
+              </svg>
+            </div>
             <h2>Serve more people within five minutes.</h2>
             <p>
               Pick a staffing level and a line policy. The optimiser tests every

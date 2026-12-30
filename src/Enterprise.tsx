@@ -253,6 +253,7 @@ function Wall({ team }: { team: string }) {
       lock(false);
     }
   }
+  const [attention, review] = useState(false);
   const b = team ? board : demo(now);
   if (!b) return <p role="status">{error || "Loading workspace…"}</p>;
   const owner = b.role === "owner",
@@ -315,6 +316,13 @@ function Wall({ team }: { team: string }) {
             capacity
           </h2>
           <button
+            className="reviewOnly noPrint"
+            aria-pressed={attention}
+            onClick={() => review(!attention)}
+          >
+            Needs attention · {cameras.length - online.length + hot.length}
+          </button>
+          <button
             onClick={() =>
               document.fullscreenElement && document.exitFullscreen()
             }
@@ -323,161 +331,174 @@ function Wall({ team }: { team: string }) {
             Exit
           </button>
         </div>
+        {attention &&
+          online.length === cameras.length &&
+          !hot.length &&
+          cameras.length > 0 && (
+            <p role="status">All cameras are reporting below capacity.</p>
+          )}
         <div className="camgrid">
-          {cameras.map((c) => {
-            const ok = fresh(c),
-              alert = hot.includes(c);
-            return (
-              <article className="sensor" key={c.id}>
-                <div className="bar">
-                  <span>{c.site}</span>
-                  <b className={ok ? (alert ? "danger" : "ok") : "stale"}>
-                    {ok
-                      ? alert
-                        ? "At capacity"
-                        : "Reporting"
-                      : c.observed
-                        ? "Stale"
-                        : "Awaiting data"}
-                  </b>
-                </div>
-                <h3>{c.label}</h3>
-                <strong>{ok ? c.waiting : "—"}</strong> waiting ·{" "}
-                {ok ? c.serving : "—"} in service
-                <div
-                  className="hourBars"
-                  role="img"
-                  aria-label="Average queue by hour, last 24 hours"
-                >
-                  {Array.from({ length: 24 }, (_, i) => {
-                    const t = Math.floor(now / 3600000) - 23 + i;
-                    const h = c.hours.find(
-                      ([date]) => Math.floor(Date.parse(date) / 3600000) === t,
-                    );
-                    const avg = h ? h[2] / h[1] : null;
-                    return (
-                      <i
-                        key={i}
-                        title={
-                          new Date(t * 3600000).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          }) +
-                          " · " +
-                          (avg === null
-                            ? "No samples"
-                            : avg.toFixed(1) + " waiting")
-                        }
-                        data-hit={avg !== null && avg >= c.capacity}
-                        style={{
-                          height:
-                            avg === null
-                              ? 1
-                              : Math.min(
-                                  100,
-                                  Math.max(5, (avg / c.capacity) * 75),
-                                ) + "%",
-                        }}
-                      />
-                    );
-                  })}
-                </div>
-                <small>Hourly average · 24h</small>
-                <meter
-                  min={0}
-                  max={c.capacity}
-                  value={ok ? Math.min(c.capacity, c.waiting!) : 0}
-                  aria-label="Queue capacity"
-                />
-                <small>
-                  Limit {c.capacity} ·{" "}
-                  {c.observed
-                    ? c.origin +
-                      " · " +
-                      Math.max(
-                        0,
-                        Math.floor((now - Date.parse(c.observed)) / 1000),
-                      ) +
-                      "s ago"
-                    : "No samples"}
-                </small>
-                {write && (
-                  <details className="noPrint">
-                    <summary>Update camera</summary>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        void act("manual", {
-                          camera: c.id,
-                          ...Object.fromEntries(new FormData(e.currentTarget)),
-                        });
-                      }}
-                    >
-                      <label>
-                        Waiting
-                        <input
-                          name="waiting"
-                          type="number"
-                          required
-                          min={0}
-                          max={1000}
-                        />
-                      </label>
-                      <label>
-                        In service
-                        <input
-                          name="serving"
-                          type="number"
-                          required
-                          min={0}
-                          max={1000}
-                        />
-                      </label>
-                      <button disabled={busy}>Log count</button>
-                    </form>
-                    {owner && (
-                      <>
-                        <button onClick={() => choose(c)}>Edit</button>
-                        <button
-                          disabled={busy}
-                          onClick={() => {
-                            if (
-                              !c.paired ||
-                              confirm("Replace the existing edge key?")
-                            )
-                              void act("rotate", { camera: c.id });
+          {cameras
+            .filter((c) => !attention || !fresh(c) || hot.includes(c))
+            .map((c) => {
+              const ok = fresh(c),
+                alert = hot.includes(c);
+              return (
+                <article className="sensor" key={c.id}>
+                  <div className="bar">
+                    <span>{c.site}</span>
+                    <b className={ok ? (alert ? "danger" : "ok") : "stale"}>
+                      {ok
+                        ? alert
+                          ? "At capacity"
+                          : "Reporting"
+                        : c.observed
+                          ? "Stale"
+                          : "Awaiting data"}
+                    </b>
+                  </div>
+                  <h3>{c.label}</h3>
+                  <strong>{ok ? c.waiting : "—"}</strong> waiting ·{" "}
+                  {ok ? c.serving : "—"} in service
+                  <div
+                    className="hourBars"
+                    role="img"
+                    aria-label="Average queue by hour, last 24 hours"
+                  >
+                    {Array.from({ length: 24 }, (_, i) => {
+                      const t = Math.floor(now / 3600000) - 23 + i;
+                      const h = c.hours.find(
+                        ([date]) =>
+                          Math.floor(Date.parse(date) / 3600000) === t,
+                      );
+                      const avg = h ? h[2] / h[1] : null;
+                      return (
+                        <i
+                          key={i}
+                          title={
+                            new Date(t * 3600000).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            }) +
+                            " · " +
+                            (avg === null
+                              ? "No samples"
+                              : avg.toFixed(1) + " waiting")
+                          }
+                          data-hit={avg !== null && avg >= c.capacity}
+                          style={{
+                            height:
+                              avg === null
+                                ? 1
+                                : Math.min(
+                                    100,
+                                    Math.max(5, (avg / c.capacity) * 75),
+                                  ) + "%",
                           }}
-                        >
-                          {c.paired ? "Rotate key" : "Pair edge"}
-                        </button>
-                        {c.paired && (
+                        />
+                      );
+                    })}
+                  </div>
+                  <small>Hourly average · 24h</small>
+                  <meter
+                    min={0}
+                    max={c.capacity}
+                    value={ok ? Math.min(c.capacity, c.waiting!) : 0}
+                    aria-label="Queue capacity"
+                  />
+                  <small>
+                    Limit {c.capacity} ·{" "}
+                    {c.observed
+                      ? c.origin +
+                        " · " +
+                        Math.max(
+                          0,
+                          Math.floor((now - Date.parse(c.observed)) / 1000),
+                        ) +
+                        "s ago"
+                      : "No samples"}
+                  </small>
+                  {write && (
+                    <details className="noPrint">
+                      <summary>Update camera</summary>
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void act("manual", {
+                            camera: c.id,
+                            ...Object.fromEntries(
+                              new FormData(e.currentTarget),
+                            ),
+                          });
+                        }}
+                      >
+                        <label>
+                          Waiting
+                          <input
+                            name="waiting"
+                            type="number"
+                            required
+                            min={0}
+                            max={1000}
+                          />
+                        </label>
+                        <label>
+                          In service
+                          <input
+                            name="serving"
+                            type="number"
+                            required
+                            min={0}
+                            max={1000}
+                          />
+                        </label>
+                        <button disabled={busy}>Log count</button>
+                      </form>
+                      {owner && (
+                        <>
+                          <button onClick={() => choose(c)}>Edit</button>
                           <button
                             disabled={busy}
-                            onClick={() => act("disconnect", { camera: c.id })}
-                          >
-                            Revoke key
-                          </button>
-                        )}
-                        <button
-                          disabled={busy}
-                          onClick={() => {
-                            if (
-                              confirm(
-                                "Remove this camera and its count history?",
+                            onClick={() => {
+                              if (
+                                !c.paired ||
+                                confirm("Replace the existing edge key?")
                               )
-                            )
-                              void act("remove", { camera: c.id });
-                          }}
-                        >
-                          Remove
-                        </button>
-                      </>
-                    )}
-                  </details>
-                )}
-              </article>
-            );
-          })}
+                                void act("rotate", { camera: c.id });
+                            }}
+                          >
+                            {c.paired ? "Rotate key" : "Pair edge"}
+                          </button>
+                          {c.paired && (
+                            <button
+                              disabled={busy}
+                              onClick={() =>
+                                act("disconnect", { camera: c.id })
+                              }
+                            >
+                              Revoke key
+                            </button>
+                          )}
+                          <button
+                            disabled={busy}
+                            onClick={() => {
+                              if (
+                                confirm(
+                                  "Remove this camera and its count history?",
+                                )
+                              )
+                                void act("remove", { camera: c.id });
+                            }}
+                          >
+                            Remove
+                          </button>
+                        </>
+                      )}
+                    </details>
+                  )}
+                </article>
+              );
+            })}
         </div>
         {!cameras.length && (
           <p>Add a camera below. A site is created with its first camera.</p>
