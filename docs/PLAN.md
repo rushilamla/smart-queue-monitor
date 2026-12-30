@@ -64,3 +64,7 @@ Four local inference tiles, optional WebGPU, independently labelled pedestrian r
 The public dashboard now groups monitoring, planning and exploration in a collapsible sidebar. On phones, a scrollable tab bar and full section menu share the same routes. The replay pairs selectable tracks with a timeline. The camera picker uses original illustrations, and camera summaries show a rolling day of hourly averages. The local operator console retains its separate layout.
 
 The public console now uses a graphite palette, Inter typography and blue controls. Reports sit in the desktop sidebar and phone header. A browser contrast review caught light cards in forecasts and the tour, which now use the dark surface palette.
+
+## Replay workspace
+
+The public app now has a horizontal navigation bar and workspace search. Clinic footage and simulated scenes share a time-aligned inspector and three occupancy lanes. The clinic count log pauses playback at a selected change. The video picker accepts local file drops. Browser tests cover event seeking, keyboard search, track selection and inspector visibility.

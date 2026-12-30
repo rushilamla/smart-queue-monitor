@@ -1,5 +1,7 @@
+import { Readout, Timeline } from "./Replay";
+import { Find } from "./Find";
 import {
-  Github,
+  LayoutGrid,
   BookOpen,
   PanelLeftClose,
   PanelLeftOpen,
@@ -20,10 +22,6 @@ import { Building2, ChartSpline, Trophy, Ticket, Camera } from "lucide-react";
 import { Insights } from "./Insights";
 import React, { useState, useMemo, useEffect } from "react";
 import {
-  Users,
-  Clock3,
-  ScanLine,
-  UserRoundCheck,
   Play,
   Pause,
   ArrowRight,
@@ -33,7 +31,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { mean, tracker, type Box, type Sample } from "./domain";
-import { Analytics, Lab, Metrics, Chart } from "./main";
+import { Analytics, Lab, Chart } from "./main";
 import "./showcase.css";
 
 const queueEnabled = !!import.meta.env.VITE_SUPABASE_URL;
@@ -214,19 +212,6 @@ function Demo({ open }: { open: () => void }) {
     service = past.flatMap((r) => r.services);
   return (
     <>
-      <Metrics
-        values={[
-          [Users, "People in view", now.tracks.length, "All zones"],
-          [ScanLine, "In queue", now.waiting, "Amber area"],
-          [UserRoundCheck, "At service", now.serving, "Teal area"],
-          [
-            Clock3,
-            "Mean wait",
-            waits.length ? mean(waits).toFixed(1) + "s" : "—",
-            waits.length + " complete waits",
-          ],
-        ]}
-      />
       <Insights
         source="Animation"
         rows={past}
@@ -235,63 +220,77 @@ function Demo({ open }: { open: () => void }) {
           [0.76, 0.56, 0.15, 0.22],
         ]}
       >
-        <div className="grid showgrid">
-          <section className="card feed">
-            <div className="bar">
-              <select
-                aria-label="Synthetic service scenario"
-                value={cycle}
-                onChange={(e) => serve(+e.target.value)}
-              >
-                {[
-                  "Market",
-                  "Airport",
-                  "Clinic",
-                  "Canteen",
-                  "Bank",
-                  "Station",
-                ].map((name, i) => (
-                  <option key={name} value={8 + i}>
-                    {name} · {8 + i}s
-                  </option>
-                ))}
-              </select>
-              <select
-                aria-label="Arrival pattern"
-                value={gap}
-                onChange={(e) => set(+e.target.value)}
-              >
-                <option value="12">Quiet · every 12s</option>
-                <option value="7">Busy · every 7s</option>
-                <option value="5">Rush · every 5s</option>
-              </select>
-            </div>
-            <div className="screen">
-              <Floor now={now} />
-            </div>
-            <div className="controls">
-              <button
-                aria-label={playing ? "Pause" : "Play"}
-                onClick={() => play(!playing)}
-              >
-                {playing ? <Pause /> : <Play />}
-              </button>
-              <code>{stamp(now.t)}</code>
-              <input
-                aria-label="Scene time"
-                type="range"
-                max={1200}
-                value={index}
-                onChange={(e) => {
-                  tick(+e.target.value);
+        <div className="deskView synthetic">
+          <div className="monitorStage">
+            <section className="card feed">
+              <div className="bar">
+                <select
+                  aria-label="Synthetic service scenario"
+                  value={cycle}
+                  onChange={(e) => serve(+e.target.value)}
+                >
+                  {[
+                    "Market",
+                    "Airport",
+                    "Clinic",
+                    "Canteen",
+                    "Bank",
+                    "Station",
+                  ].map((name, i) => (
+                    <option key={name} value={8 + i}>
+                      {name} · {8 + i}s
+                    </option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Arrival pattern"
+                  value={gap}
+                  onChange={(e) => set(+e.target.value)}
+                >
+                  <option value="12">Quiet · every 12s</option>
+                  <option value="7">Busy · every 7s</option>
+                  <option value="5">Rush · every 5s</option>
+                </select>
+              </div>
+              <div className="screen">
+                <Floor now={now} />
+              </div>
+              <div className="controls">
+                <button
+                  aria-label={playing ? "Pause" : "Play"}
+                  onClick={() => play(!playing)}
+                >
+                  {playing ? <Pause /> : <Play />}
+                </button>
+                <code>{stamp(now.t)}</code>
+                <input
+                  aria-label="Scene time"
+                  type="range"
+                  max={1200}
+                  value={index}
+                  onChange={(e) => {
+                    tick(+e.target.value);
+                    play(false);
+                  }}
+                />
+                <code>02:00</code>
+                <b>2×</b>
+              </div>
+            </section>
+            <Timeline
+              feed={{
+                rows,
+                time: now.t,
+                duration: 120,
+                seek: (t) => {
                   play(false);
-                }}
-              />
-              <code>02:00</code>
-              <b>2×</b>
-            </div>
-          </section>
-          <div className="side">
+                  tick(Math.round(t * 10));
+                },
+              }}
+            />
+          </div>
+          <div className="side inspector">
+            <Readout time={now.t} now={now} waits={waits} />
             <section className="card panel trend">
               <h3>Queue length</h3>
               <Chart
@@ -307,11 +306,13 @@ function Demo({ open }: { open: () => void }) {
                 <b>{service.length ? mean(service).toFixed(1) + "s" : "—"}</b>
               </div>
             </section>
-            <section className="card panel">
+            <section className="card panel comparePlan">
               <h3>Would another counter help?</h3>
               <p>
-                Compare staffing costs, queues and walkouts over 30 simulated
-                hours per plan.
+                {gap < cycle
+                  ? "Arrivals are faster than this desk can serve."
+                  : "This desk can keep up at the current pace."}{" "}
+                Compare staffing costs across 30 simulated hours.
               </p>
               <button className="link" onClick={open}>
                 Open simulation lab <ArrowRight />
@@ -397,7 +398,7 @@ export function Recruiter() {
   const [fragment, hash] = useState(location.hash);
   useEffect(() => {
     function change() {
-      if (location.hash === "#animated") show(false);
+      if (location.hash === "#animated" || !location.hash) show(!location.hash);
       hash(location.hash);
       select(route());
     }
@@ -417,7 +418,7 @@ export function Recruiter() {
   }, [tab, expanded]);
   function go(i: number) {
     expand(false);
-    history.replaceState(
+    history.pushState(
       null,
       "",
       i === 8
@@ -436,7 +437,9 @@ export function Recruiter() {
                     ? "#live"
                     : i === 4
                       ? "#queues"
-                      : location.pathname,
+                      : real
+                        ? location.pathname
+                        : "#animated",
     );
     hash(location.hash);
     select(i);
@@ -465,6 +468,9 @@ export function Recruiter() {
               </button>
               <button
                 className="railToggle"
+                title={
+                  compact ? "Show navigation labels" : "Hide navigation labels"
+                }
                 aria-label={
                   compact ? "Expand navigation" : "Collapse navigation"
                 }
@@ -475,6 +481,7 @@ export function Recruiter() {
               >
                 {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
               </button>
+              <Find pages={[...tabs, "Product tour"]} go={go} />
               <div className="mobileReports">
                 <ReportButton />
                 <button
@@ -513,16 +520,6 @@ export function Recruiter() {
             <div className="reportSlot">
               <ReportButton />
             </div>
-            <a
-              className="repo"
-              href="https://github.com/rushilamla/smart-queue-monitor"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Github />
-              <span>Source code</span>
-              <ArrowUpRight />
-            </a>
           </header>
           <div className="work">
             <main>
@@ -532,10 +529,13 @@ export function Recruiter() {
                 <>
                   <div className="heading">
                     <div>
+                      {tab === 0 && (
+                        <LayoutGrid className="monitorMark" size={18} />
+                      )}
                       <h1>
                         {
                           [
-                            "Queue monitor",
+                            real ? "Clinic reception" : "Simulated desk",
                             "Live AI monitor",
                             "Simulation lab",
                             "How QueueIQ works",
@@ -570,14 +570,20 @@ export function Recruiter() {
                         <div className="switcher">
                           <button
                             aria-pressed={real}
-                            onClick={() => show(true)}
+                            onClick={() => {
+                              show(true);
+                              history.replaceState(null, "", location.pathname);
+                            }}
                           >
                             <Film />
                             Clinic video
                           </button>
                           <button
                             aria-pressed={!real}
-                            onClick={() => show(false)}
+                            onClick={() => {
+                              show(false);
+                              history.replaceState(null, "", "#animated");
+                            }}
                           >
                             <Waypoints />
                             Animated scene

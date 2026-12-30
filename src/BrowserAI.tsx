@@ -443,6 +443,8 @@ function VideoWall({ gpu, close }: { gpu: boolean; close: () => void }) {
   );
 }
 export function BrowserAI() {
+  const [drag, mark] = useState(false);
+  const [dropError, notice] = useState("");
   const [wall, show] = useState(location.hash === "#wall");
   const [source, choose] = useState<
     (Input & { url?: string; gpu?: boolean }) | null
@@ -475,10 +477,28 @@ export function BrowserAI() {
       </div>
 
       <div className="aiOptions">
-        <button onClick={() => file.current?.click()}>
+        <button
+          className="dropVideo"
+          data-over={drag}
+          onDragOver={(e) => {
+            e.preventDefault();
+            mark(true);
+          }}
+          onDragLeave={() => mark(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            mark(false);
+            const f = e.dataTransfer.files[0];
+            if (f?.type.startsWith("video/")) {
+              notice("");
+              choose({ gpu, kind: "Upload", file: f, name: f.name });
+            } else notice("Drop a video file from this device.");
+          }}
+          onClick={() => file.current?.click()}
+        >
           <SourceArt type="video" />
           <b>Upload video</b>
-          <small>Open a file on this device</small>
+          <small>Drop a video here or browse files</small>
         </button>
         <input
           hidden
@@ -511,6 +531,7 @@ export function BrowserAI() {
         <ShieldCheck /> Your browser processes the frames locally. No footage is
         sent to a server. Use only video you have permission to analyse.
       </p>
+      {dropError && <p role="alert">{dropError}</p>}
       <h3 className="clipsTitle">Sample footage</h3>
       <p>Stream a pedestrian scene from Wikimedia Commons.</p>
       <div>

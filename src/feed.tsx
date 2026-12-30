@@ -207,12 +207,14 @@ export function useSource(source: Input, zones: Zone[]) {
 }
 
 export function Feed({
+  extra,
   highlight,
   feed,
   source,
   zones,
   save,
 }: {
+  extra?: React.ReactNode;
   highlight?: number;
   feed: ReturnType<typeof useSource>;
   source: Input;
@@ -299,6 +301,7 @@ export function Feed({
           >
             <SquareDashed />
           </button>
+          {extra}
           <button
             title="Fullscreen"
             onClick={() =>

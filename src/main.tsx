@@ -40,6 +40,7 @@ import {
 import "@fontsource-variable/inter";
 import "./style.css";
 import "./studio.css";
+import "./workspace.css";
 import {
   defaults,
   simulate,

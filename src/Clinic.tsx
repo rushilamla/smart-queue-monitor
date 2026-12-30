@@ -1,15 +1,10 @@
 import { Insights } from "./Insights";
 import React, { useMemo, useState } from "react";
-import {
-  Clock3,
-  ScanLine,
-  Users,
-  UserRoundCheck,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { Timeline, Changes, Readout } from "./Replay";
 import { Feed, useSource, demo, clock } from "./feed";
-import { defaults, mean } from "./domain";
-import { Analytics, Chart, Metrics } from "./main";
+import { defaults } from "./domain";
+import { Analytics, Chart } from "./main";
 import { simulatedCheck } from "./validation";
 export function Validation() {
   const r = useMemo(() => simulatedCheck(), []);
@@ -39,6 +34,8 @@ export function Validation() {
   );
 }
 export function Clinic({ open }: { open: () => void }) {
+  const [events, log] = useState(false);
+  const [focus, wide] = useState(false);
   const [zones, save] = useState(defaults);
   const [pinned, pin] = useState<number>();
   const feed = useSource(demo, zones);
@@ -46,122 +43,110 @@ export function Clinic({ open }: { open: () => void }) {
   const waits = rows.filter((r) => r.t <= time).flatMap((r) => r.waits);
   return (
     <>
-      <Metrics
-        values={[
-          [
-            Users,
-            "People in view",
-            rows.length ? now.tracks.length : "—",
-            "Detected",
-          ],
-          [ScanLine, "In queue", rows.length ? now.waiting : "—", "Amber zone"],
-          [
-            UserRoundCheck,
-            "At service",
-            rows.length ? now.serving : "—",
-            "Teal zone",
-          ],
-          [
-            Clock3,
-            "Mean wait",
-            waits.length ? mean(waits).toFixed(1) + "s" : "—",
-            waits.length + " complete waits",
-          ],
-        ]}
-      />
       <Insights rows={rows.filter((r) => r.t <= time)} zones={zones}>
-        <div className="grid showgrid">
-          <Feed
-            {...{ feed, source: demo, zones, save }}
-            highlight={
-              now.tracks.some((p) => p.id === pinned) ? pinned : undefined
-            }
-          />
-          <div className="side inspector">
+        <div className={"deskView" + (focus ? " cinema" : "")}>
+          <div className="monitorStage">
+            <Feed
+              {...{ feed, source: demo, zones, save }}
+              extra={
+                <button
+                  className="wideToggle"
+                  title={focus ? "Show inspector" : "Hide inspector"}
+                  onClick={() => wide(!focus)}
+                >
+                  {focus ? <PanelRightOpen /> : <PanelRightClose />}
+                </button>
+              }
+              highlight={
+                now.tracks.some((p) => p.id === pinned) ? pinned : undefined
+              }
+            />
+            <Timeline feed={feed} />
+          </div>
+          <aside className="side inspector">
+            <Readout {...{ now, time, waits }} ready={!!rows.length} />
             <section className="card panel trend">
               <div className="bar">
                 <h3>People in view</h3>
-                <code>{clock(time)}</code>
+                <code>{clock(duration)} replay</code>
               </div>
               <Chart
                 data={rows.map((r) => r.tracks.length)}
                 marker={time / (duration || 1)}
               />
-              <div className="ends">
-                <span>00:00</span>
-                <span>{clock(duration)}</span>
-              </div>
-              <input
-                className="plotSeek"
-                type="range"
-                aria-label="Inspect replay time"
-                min={0}
-                max={duration || 1}
-                value={time}
-                step=".05"
-                onChange={(e) => feed.seek(Number(e.target.value))}
-              />
             </section>
             <section className="register">
-              <div className="bar">
-                <h3>Active tracks</h3>
-                <code>{String(now.tracks.length).padStart(2, "0")}</code>
+              <div className="inspectTabs">
+                <button aria-pressed={!events} onClick={() => log(false)}>
+                  Active tracks
+                </button>
+                <button aria-pressed={events} onClick={() => log(true)}>
+                  Count changes
+                </button>
               </div>
-              <div className="trackHead">
-                <span>ID</span>
-                <span>Zone</span>
-                <span title="Detector confidence">Confidence</span>
-              </div>
-              <div className="trackBody">
-                {now.tracks.length ? (
-                  [...now.tracks]
-                    .sort((a, b) => a.id - b.id)
-                    .map((p) => (
-                      <button
-                        className="trackRow"
-                        key={p.id}
-                        aria-label={"Highlight track " + p.id}
-                        aria-pressed={pinned === p.id}
-                        onClick={() => pin(pinned === p.id ? undefined : p.id)}
-                      >
-                        <code>#{String(p.id).padStart(2, "0")}</code>
-                        <span data-zone={p.zone}>
-                          {p.zone === 0
-                            ? "Queue"
-                            : p.zone === 1
-                              ? "Service"
-                              : "Outside"}
-                        </span>
-                        <span>
-                          <i
-                            style={
-                              {
-                                "--score": p.box[4] * 100 + "%",
-                              } as React.CSSProperties
+              {events ? (
+                <Changes feed={feed} />
+              ) : (
+                <>
+                  <div className="trackHead">
+                    <span>ID</span>
+                    <span>Zone</span>
+                    <span title="Detector confidence">Confidence</span>
+                  </div>
+                  <div className="trackBody">
+                    {now.tracks.length ? (
+                      [...now.tracks]
+                        .sort((a, b) => a.id - b.id)
+                        .map((p) => (
+                          <button
+                            className="trackRow"
+                            key={p.id}
+                            aria-label={"Highlight track " + p.id}
+                            aria-pressed={pinned === p.id}
+                            onClick={() =>
+                              pin(pinned === p.id ? undefined : p.id)
                             }
-                          />
-                          {Math.round(p.box[4] * 100)}%
-                        </span>
+                          >
+                            <code>#{String(p.id).padStart(2, "0")}</code>
+                            <span data-zone={p.zone}>
+                              {p.zone === 0
+                                ? "Queue"
+                                : p.zone === 1
+                                  ? "Service"
+                                  : "Outside"}
+                            </span>
+                            <span>
+                              <i
+                                style={
+                                  {
+                                    "--score": p.box[4] * 100 + "%",
+                                  } as React.CSSProperties
+                                }
+                              />
+                              {Math.round(p.box[4] * 100)}%
+                            </span>
+                          </button>
+                        ))
+                    ) : (
+                      <p>No active tracks</p>
+                    )}
+                  </div>
+                  <small className="pinNote">
+                    {pinned ? (
+                      <button onClick={() => pin(undefined)}>
+                        Clear highlight · #{pinned} ×
                       </button>
-                    ))
-                ) : (
-                  <p>No active tracks</p>
-                )}
-              </div>
-              <small className="pinNote">
-                {pinned ? (
-                  <button onClick={() => pin(undefined)}>
-                    Clear highlight · #{pinned} ×
-                  </button>
-                ) : (
-                  "Select a track to highlight it in the replay."
-                )}
-              </small>
+                    ) : (
+                      "Select a track to highlight it in the replay."
+                    )}
+                  </small>
+                </>
+              )}
             </section>
             <button className="link" onClick={open}>
               Open simulation lab <ArrowRight />
             </button>
-          </div>
+          </aside>
         </div>
       </Insights>
       <details className="card panel archive">

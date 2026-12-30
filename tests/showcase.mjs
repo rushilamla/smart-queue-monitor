@@ -52,6 +52,24 @@ try {
   await row.click();
   assert.equal(await p.locator('.box[data-focus="true"]').count(), 1);
   await row.click();
+  await click("Count changes");
+  await p.locator(".eventLog button").last().click();
+  assert.ok(
+    await p.locator("video").evaluate((v) => v.paused && v.currentTime > 0),
+  );
+  await p.getByLabel("Inspect replay time").press("End");
+  await click("Active tracks");
+  await click("Hide inspector");
+  assert.equal(await p.locator(".inspector").isVisible(), false);
+  await click("Show inspector");
+  await p.keyboard.press("Control+k");
+  await p.getByLabel("Search workspace").fill("Occupancy");
+  await p.getByLabel("Search workspace").press("Enter");
+  assert.ok(
+    await p
+      .locator(".readout h3")
+      .evaluate((h) => h === document.activeElement),
+  );
   await click("Collapse navigation");
   await click("Expand navigation");
   await p.locator(".flowmap circle").first().waitFor();

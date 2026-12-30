@@ -8,9 +8,11 @@ QueueIQ helps service teams decide when to open another counter. It tracks queue
 
 ## Try it in three minutes
 
-1. **[Observe a queue](https://queueiq-rushil.vercel.app/)** — Pause the clinic replay, inspect track IDs and compare the waiting and service zones. Switch to the [animated scene](https://queueiq-rushil.vercel.app/#animated) to trigger a rush.
+1. **[Observe a queue](https://queueiq-rushil.vercel.app/)** — Open **Count changes** to pause at a change in queue length. Select a track or drag across the timeline to inspect that moment. Switch to the [animated scene](https://queueiq-rushil.vercel.app/#animated) to trigger a rush.
 2. **[Forecast the next hour](https://queueiq-rushil.vercel.app/#forecasts)** — Select 60 minutes and change the counter count. Check whether capacity covers the upper prediction range.
 3. **[Beat the AI](https://queueiq-rushil.vercel.app/#challenge)** — Choose a shift, staffing level and line policy. Your plan and the optimiser face the same 20 unseen simulated hours.
+
+Use **Ctrl + K** or **Cmd + K** to find a page or jump to a section. On mobile, tap the search icon.
 
 ## Features
 
