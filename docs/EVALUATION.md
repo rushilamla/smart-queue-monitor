@@ -1,3 +1,5 @@
+See [public-data studies](STUDIES.md) for the subsequent queue, forecast, transfer and appearance evaluations. The dated prototype checks below describe earlier versions.
+
 # Evaluation protocol
 
 ## Reproduce the clinic check

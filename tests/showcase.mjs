@@ -179,6 +179,11 @@ try {
   }
   await p.locator("nav").getByText("Project notes").click();
   await p.reload({ waitUntil: "domcontentloaded" });
+  await p.getByText(/5 more counter-hours/).waitFor();
+  await click("Chicago");
+  await p.getByText(/4 fewer counter-hours/).waitFor();
+  await p.locator(".studyStat").first().getByText(/25.54/).waitFor();
+  await click("New York");
   await click("Inspect frame comparison");
   await p.getByText("BoT-SORT", { exact: true }).waitFor();
   await p.getByText("TUD-Campus · 71 frames").waitFor();
@@ -189,7 +194,11 @@ try {
     .setInputFiles(await (await template).path());
   await p.getByText(/Imported observations/).waitFor();
   assert.equal(
-    await p.locator(".notes table").first().locator("tbody tr").count(),
+    await p
+      .locator(".notes article:not(.evidence) table")
+      .first()
+      .locator("tbody tr")
+      .count(),
     13,
   );
   assert.ok(
@@ -198,6 +207,7 @@ try {
   await p.goto(url + "/#tour", { waitUntil: "domcontentloaded" });
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator(".cover video").evaluate(async (v) => {
+    v.muted = true;
     await v.play();
   });
   await p.waitForFunction(
@@ -205,6 +215,16 @@ try {
   );
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+  );
+  await p.waitForFunction(
+    () =>
+      document.querySelector(".cover video")?.textTracks[0]?.cues?.length ===
+      18,
+  );
+  assert.ok(
+    Math.abs(
+      (await p.locator(".cover video").evaluate((v) => v.duration)) - 60,
+    ) < 1,
   );
   await click("Operations");
   await p.reload({ waitUntil: "domcontentloaded" });

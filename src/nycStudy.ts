@@ -1,0 +1,62 @@
+export const nycStudy = {
+  hash: "a1af321aa90e1fb3f2a5f2192e1c2955362f249e8de27d54b9736fc2e5553b16",
+  total: 258038,
+  scores: [
+    {
+      minutes: 5,
+      model: "Random forest",
+      tests: 864,
+      mae: 5.81,
+      baseline: 6.04,
+      coverage: 93.4,
+    },
+    {
+      minutes: 15,
+      model: "Random forest",
+      tests: 288,
+      mae: 11.9,
+      baseline: 12.82,
+      coverage: 93.75,
+    },
+    {
+      minutes: 30,
+      model: "Random forest",
+      tests: 144,
+      mae: 19.02,
+      baseline: 23.16,
+      coverage: 93.06,
+    },
+    {
+      minutes: 60,
+      model: "Random forest",
+      tests: 72,
+      mae: 39.67,
+      baseline: 52.17,
+      coverage: 90.28,
+    },
+  ],
+  plans: [
+    {
+      label: "Fixed · historical mean",
+      hours: 144,
+      requests: 24663,
+      mean: 5.66,
+      p95: 46.33,
+    },
+    {
+      label: "Fixed · historical P95",
+      hours: 216,
+      requests: 24663,
+      mean: 0.2,
+      p95: 0,
+    },
+    {
+      label: "Previous hour",
+      hours: 136,
+      requests: 24663,
+      mean: 15.16,
+      p95: 30.3,
+    },
+    { label: "Forecast", hours: 141, requests: 24663, mean: 1.19, p95: 0 },
+  ],
+};

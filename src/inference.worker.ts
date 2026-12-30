@@ -1,3 +1,4 @@
+import { shirt } from "./appearance";
 import * as ort from "onnxruntime-web/webgpu";
 import { decode, planes, size } from "./yolox";
 ort.env.wasm.numThreads = 1;
@@ -52,6 +53,7 @@ self.onmessage = async ({ data }) => {
     );
     self.postMessage({
       boxes,
+      colors: boxes.map((b) => shirt(rgba, size, width, height, b)),
       backend,
       t,
       epoch,

@@ -1,8 +1,9 @@
+import { similarity } from "./appearance";
 import { assign } from "./assignment";
 export type Box = [number, number, number, number, number];
 import { contains, type Zone } from "./geometry";
 export type { Zone } from "./geometry";
-export type Frame = { t: number; boxes: Box[] };
+export type Frame = { t: number; boxes: Box[]; colors?: Uint8Array[] };
 export const defaults: Zone[] = [
   [0.79, 0.48, 0.21, 0.52],
   [0.26, 0.5, 0.19, 0.5],
@@ -47,7 +48,11 @@ function overlap(a: Box, b: Box) {
 export function tracker(zones: Zone[], legacy = false) {
   let next = 1;
   const active = new Map<number, Track>();
-  return ({ t, boxes }: Frame): Sample => {
+  const memory = new WeakMap<Track, Uint8Array>();
+  return ({ t, boxes, colors }: Frame): Sample => {
+    const descriptors = colors
+      ? new Map(boxes.map((b, i) => [b, colors[i]]))
+      : undefined;
     for (const [id, p] of active) if (t - p.last > 1) active.delete(id);
     const unused = new Set(active.values()),
       tracks: Track[] = [],
@@ -78,6 +83,17 @@ export function tracker(zones: Zone[], legacy = false) {
             0.7 * overlap(p.box, box),
           );
           if (box[4] < 0.35 && (p.hits < 3 || score < 0.68)) return 0;
+          const before = memory.get(p),
+            after = descriptors?.get(box);
+          if (before && after && !weak && p.hits >= 2) {
+            const color = similarity(before, after);
+            // Only relax spatial gating for a brief gap and a close clothing match.
+            if (
+              score > 0.24 ||
+              (t - p.last <= 0.8 && score > 0.08 && color >= 0.82)
+            )
+              return 0.72 * score + 0.28 * color;
+          }
           return score > (weak ? 0.55 : 0.24) ? score : 0;
         }),
       );
@@ -115,6 +131,8 @@ export function tracker(zones: Zone[], legacy = false) {
           if (prev.zone === 0 && zone === 1) waits.push(t - prev.since);
           if (prev.zone === 1 && zone === -1) services.push(t - prev.since);
         }
+        const swatch = descriptors?.get(box);
+        if (swatch) memory.set(track, swatch);
         tracks.push(track);
         active.set(track.id, track);
       }

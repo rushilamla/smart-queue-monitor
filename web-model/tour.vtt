@@ -1,0 +1,55 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.587
+When should you open another counter?
+
+00:00:02.587 --> 00:00:06.643
+In this simulation, a customer arrives every five seconds.
+
+00:00:06.643 --> 00:00:10.000
+One desk takes ten seconds to serve each person.
+
+00:00:10.000 --> 00:00:13.406
+The queue grows even while the desk stays busy.
+
+00:00:13.406 --> 00:00:17.319
+In the simulation lab, compare two counters with four.
+
+00:00:17.319 --> 00:00:20.000
+Watch how the estimated wait changes.
+
+00:00:20.000 --> 00:00:22.714
+A busier shift needs a different plan.
+
+00:00:22.714 --> 00:00:26.143
+The forecast shows a range of possible arrivals.
+
+00:00:26.143 --> 00:00:30.000
+Select an hour to check capacity against the high end.
+
+00:00:30.000 --> 00:00:32.895
+How well does forecasting work on real data?
+
+00:00:32.895 --> 00:00:37.500
+On New York service requests, hourly error fell by twenty four percent
+
+00:00:37.500 --> 00:00:40.000
+compared with using the previous hour.
+
+00:00:40.000 --> 00:00:43.442
+But better forecasts don't always mean shorter waits.
+
+00:00:43.442 --> 00:00:47.662
+In the Chicago simulation, the forecast used fewer counter hours,
+
+00:00:47.662 --> 00:00:50.000
+with a slightly longer average wait.
+
+00:00:50.000 --> 00:00:52.767
+Now try your own plan against the optimiser.
+
+00:00:52.767 --> 00:00:56.541
+Choose a shift, staff the counters, and compare the results.
+
+00:00:56.541 --> 00:01:00.000
+Open Project notes to see the evidence and limitations.

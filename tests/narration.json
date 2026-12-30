@@ -1,0 +1,32 @@
+[
+  [
+    "When should you open another counter?",
+    "In this simulation, a customer arrives every five seconds.",
+    "One desk takes ten seconds to serve each person."
+  ],
+  [
+    "The queue grows even while the desk stays busy.",
+    "In the simulation lab, compare two counters with four.",
+    "Watch how the estimated wait changes."
+  ],
+  [
+    "A busier shift needs a different plan.",
+    "The forecast shows a range of possible arrivals.",
+    "Select an hour to check capacity against the high end."
+  ],
+  [
+    "How well does forecasting work on real data?",
+    "On New York service requests, hourly error fell by twenty four percent",
+    "compared with using the previous hour."
+  ],
+  [
+    "But better forecasts don't always mean shorter waits.",
+    "In the Chicago simulation, the forecast used fewer counter hours,",
+    "with a slightly longer average wait."
+  ],
+  [
+    "Now try your own plan against the optimiser.",
+    "Choose a shift, staff the counters, and compare the results.",
+    "Open Project notes to see the evidence and limitations."
+  ]
+]

@@ -71,7 +71,7 @@ export function Find({
       <button
         className="finder"
         title="Find a page or section"
-        aria-label="Find a page or section"
+        aria-label="Search pages and sections"
         aria-keyshortcuts="Control+k Meta+k"
         onClick={open}
       >

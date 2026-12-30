@@ -1182,3 +1182,53 @@
     min-height: 145px;
   }
 }
+
+.studio .evidence .studyStat {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #eef5ff;
+  border-left: 3px solid var(--primary);
+  padding: 15px;
+  line-height: 1.6;
+  font-size: 13px;
+  border-radius: 5px;
+}
+.studyStat b {
+  font-size: 29px;
+  color: #174db9;
+  letter-spacing: -0.045em;
+}
+.studio .evidence .table {
+  overflow-x: auto;
+  margin: 18px 0;
+}
+.studio .guide .evidence h3:not(:first-child) {
+  border-top: 1px solid var(--line);
+  padding-top: 25px;
+  margin-top: 30px;
+}
+.studio .studyTabs button[aria-pressed="true"] {
+  background: #eaf2ff;
+  color: #154abd;
+}
+.studio .guide aside {
+  scrollbar-width: thin;
+}
+.recovery {
+  margin: 10vh auto;
+  width: min(540px, 92%);
+  padding: 24px;
+  background: white;
+}
+@media (max-width: 600px) {
+  .studio .evidence .studyStat {
+    display: block;
+  }
+  .studio .studyStat b {
+    display: block;
+  }
+  .studio .evidence .row {
+    flex-wrap: wrap;
+  }
+}

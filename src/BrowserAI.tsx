@@ -36,6 +36,7 @@ function Analysis({
 }) {
   const [zones, save] = useState<Zone[]>(defaults);
   const video = useRef<HTMLVideoElement>(null);
+  const [appearance, compareColors] = useState(false);
   const [history, update] = useState<Frame[]>([]),
     [error, fail] = useState(""),
     [duration, length] = useState(0),
@@ -61,8 +62,13 @@ function Analysis({
       ready = false,
       started = false;
     let stream: MediaStream | undefined;
+    const timeout = window.setTimeout(
+      () => problem("Model load timed out. Stop this feed and retry."),
+      45000,
+    );
     function close() {
       closed = true;
+      clearTimeout(timeout);
       clearTimeout(timer);
       worker.terminate();
       stream?.getTracks().forEach((track) => track.stop());
@@ -134,16 +140,17 @@ function Analysis({
         return;
       }
       if (data.ready) {
+        clearTimeout(timeout);
         ready = true;
         if (live && !stream) say("Waiting for camera permission…");
         start();
         return;
       }
       if (data.epoch === epoch) {
-        const { t, boxes } = data;
+        const { t, boxes, colors } = data;
         update((prev) => [
           ...prev.slice(source.tile ? -149 : -1499),
-          { t, boxes },
+          { t, boxes, colors },
         ]);
         latency((prev) => [...prev.slice(-59), { ms: data.ms, t }]);
         tick(v.currentTime);
@@ -199,7 +206,14 @@ function Analysis({
       if (url && source.file) URL.revokeObjectURL(url);
     };
   }, [source]);
-  const rows = useMemo(() => history.map(tracker(zones)), [history, zones]);
+  const rows = useMemo(
+    () =>
+      (appearance
+        ? history
+        : history.map(({ t, boxes }) => ({ t, boxes }))
+      ).map(tracker(zones)),
+    [history, zones, appearance],
+  );
   const now = at(rows, time);
   const ms = timings.map((r) => r.ms).sort((a, b) => a - b),
     span = (timings.at(-1)?.t ?? 0) - (timings[0]?.t ?? 0);
@@ -287,6 +301,18 @@ function Analysis({
               </button>
             </div>
             <p role="status">{status}</p>
+            <label>
+              <input
+                type="checkbox"
+                checked={appearance}
+                onChange={(e) => compareColors(e.target.checked)}
+              />{" "}
+              Experimental clothing colour matching
+            </label>
+            <p>
+              Recalculates track IDs after brief gaps. Similar outfits can
+              confuse matches. Colour summaries stay in this tab.
+            </p>
             {live && rows.length > 0 && import.meta.env.VITE_SUPABASE_URL && (
               <React.Suspense fallback={null}>
                 <PublishCount waiting={now.waiting} serving={now.serving} />
@@ -517,7 +543,7 @@ export function BrowserAI() {
           <small>No audio recorded</small>
         </button>
         <button
-          aria-label="Open multi-camera wall"
+          aria-describedby="wall-help"
           onClick={() => {
             show(true);
             history.replaceState(null, "", "#wall");
@@ -525,7 +551,7 @@ export function BrowserAI() {
         >
           <SourceArt type="wall" />
           <b>Open multi-camera wall</b>
-          <small>Up to four separate feeds</small>
+          <small id="wall-help">Up to four separate feeds</small>
         </button>
       </div>
       <p>

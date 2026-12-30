@@ -8,6 +8,8 @@
     "check": "tsx --test tests/*.test.ts",
     "smoke": "node tests/smoke.mjs",
     "benchmark": "tsx tests/benchmark.ts",
+    "test:browsers": "node tests/browsers.mjs",
+    "benchmark:public": "node --import tsx tests/demand-study.mjs && node --import tsx tests/appearance-study.mjs && node --import tsx tests/queue-study.mjs && node --import tsx tests/transfer-study.mjs && prettier --write src/*Study.ts",
     "benchmark:forecast": "node --import tsx tests/models.mjs && prettier --write src/offlineScores.ts",
     "benchmark:vision": "node --import tsx tests/tracking.mjs && node --import tsx tests/browser-benchmark.mjs && prettier --write src/visionResults.ts",
     "showcase": "tsc --noEmit && vite build --mode showcase --config vite.showcase.js"
@@ -26,6 +28,7 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
+    "axe-core": "^4.14.1",
     "playwright": "^1.55.0",
     "prettier": "^3.10.3",
     "tsx": "^4.20.0",

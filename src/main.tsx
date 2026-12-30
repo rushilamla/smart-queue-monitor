@@ -1051,6 +1051,44 @@ function Notes() {
     </section>
   );
 }
+class Recovery extends React.Component<
+  React.PropsWithChildren,
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <main className="recovery" role="alert">
+        <h1>This view could not load</h1>
+        <p>
+          Reload to retry, or open the simulated desk without a camera. Unsaved
+          changes in this view may be lost.
+        </p>
+        <button className="primary" onClick={() => location.reload()}>
+          Reload
+        </button>
+        <button
+          onClick={() => {
+            location.hash = "animated";
+            location.reload();
+          }}
+        >
+          Open simulated desk
+        </button>
+      </main>
+    );
+  }
+}
 createRoot(document.getElementById("root")!).render(
-  import.meta.env.MODE === "showcase" ? <Recruiter /> : <App />,
+  import.meta.env.MODE === "showcase" ? (
+    <Recovery>
+      <Recruiter />
+    </Recovery>
+  ) : (
+    <App />
+  ),
 );

@@ -1,6 +1,6 @@
 # QueueIQ
 
-**[Launch the live app](https://queueiq-rushil.vercel.app/) · [Watch the product tour](https://queueiq-rushil.vercel.app/#tour) · [Explore benchmarks](https://queueiq-rushil.vercel.app/#benchmarks)**
+**[Launch the live app](https://queueiq-rushil.vercel.app/) · [Watch the 60-second narrated tour](https://queueiq-rushil.vercel.app/#tour) · [Explore benchmarks](https://queueiq-rushil.vercel.app/#benchmarks)**
 
 QueueIQ helps service teams decide when to open another counter. It tracks queues from video, forecasts arrivals and compares staffing plans under the same simulated demand. The interactive demo works without a camera or account.
 
@@ -19,7 +19,7 @@ Use **Ctrl + K** or **Cmd + K** to find a page or jump to a section. On mobile, 
 | Area | Capabilities |
 | --- | --- |
 | [Live AI](https://queueiq-rushil.vercel.app/#live) | Webcam and video uploads, [four-feed wall](https://queueiq-rushil.vercel.app/#wall), two Wikimedia pedestrian clips, browser-based YOLOX-Nano with optional WebGPU and WASM fallback, worker latency and frame-rate metrics, optional preview blur |
-| Tracking and measurement | Motion prediction, two-stage Hungarian assignment, short occlusion recovery, editable polygon zones, queue suggestions, four-point floor mapping and directional crossing counts |
+| Tracking and measurement | Motion prediction, two-stage Hungarian assignment, short occlusion recovery, opt-in clothing colour matching, editable polygon zones, queue suggestions, four-point floor mapping and directional crossing counts |
 | Flow and congestion | Heatmaps, movement trails, per-track inspection, configurable alert thresholds and delays, acknowledgement, incident logs, CSV exports and possible walkaway detection |
 | [Forecasts](https://queueiq-rushil.vercel.app/#forecasts) | Local CSV training, 5/15/30/60-minute demand, individual waits, random forests, gradient boosting, time-based baselines, prediction ranges and backtests. Offline comparisons include XGBoost and LightGBM. |
 | [Simulation lab](https://queueiq-rushil.vercel.app/#lab) | Animated digital twin, historical calibration, shared or separate lines, demand surges, counter breaks, patience, walkouts, hourly budgets and staffing search over 30 paired trials |
@@ -36,10 +36,16 @@ Use **Ctrl + K** or **Cmd + K** to find a page or jump to a section. On mobile, 
 
 ## Evaluation
 
+[Study design and reproduction](docs/STUDIES.md) · [Interactive results](https://queueiq-rushil.vercel.app/#benchmarks)
+
 | Question | Result | Test conditions |
 | --- | --- | --- |
+| How accurate were queue counts? | **1.57 people MAE** across seven queue scenes. The most difficult scene contributed 62% of total absolute error. | [Collective Activity](https://cvgl.stanford.edu/projects/collective/collectiveActivity.html), 107 calibration and 405 test frames |
+| Did public demand forecasts beat the previous-hour rate? | Hourly MAE fell **24% in New York** and **40% in Chicago**. | 395,865 public 311 requests, 72 held-out hours per city, January 2024 |
+| Did better forecasts improve simulated staffing? | New York used 5 more counter-hours and cut mean wait by 13.97 s. Chicago used 4 fewer counter-hours and increased mean wait by 0.21 s. | Hypothetical desks with 12 s service. Actual service times are unknown. |
+| Did colour matching help? | Both matchers recorded 9 ID switches with 913 matched observations. | Same supplied detections across 250 TUD frames |
 | Did the tracker keep IDs more consistently? | ID switches fell from **44 to 20**. Matched detections rose from 2,510 to 3,021. | 24 synthetic sequences with 3,055 supplied detections |
-| How accurate were the counts? | Mean absolute error was **1.08 people** for saved YOLOv8n detections and **1.15** for browser YOLOX-Nano. | 13 provisionally reviewed frames from one clinic clip |
+| How accurate was the original clinic check? | Mean absolute error was **1.08 people** for saved YOLOv8n detections and **1.15** for browser YOLOX-Nano. | 13 provisionally reviewed frames from one clinic clip |
 | Did forecasting improve on a recent-rate baseline? | One-hour mean absolute error was **9.57 vs 21.13 arrivals**. | 72 held-out intervals from generated demand |
 
 The [benchmarks page](https://queueiq-rushil.vercel.app/#benchmarks) also compares DeepSORT with neutral appearance descriptors, reports tracking against independent TUD pedestrian annotations and accepts timestamped CSV files for field validation.
@@ -74,6 +80,8 @@ For the public edition, configure `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISH
 
 | Command | Purpose |
 | --- | --- |
+| `npm run test:browsers` | Chrome, Firefox, WebKit, axe accessibility checks and model recovery |
+| `npm run benchmark:public` | Regenerate the public studies after preparing [local inputs](docs/STUDIES.md) |
 | `npm run check` | TypeScript tests for tracking, forecasts, simulation and database permissions |
 | `python -m unittest discover -s tests` | Python checks in the project environment |
 | `npm run benchmark` | Reproduce the clinic count evaluation |

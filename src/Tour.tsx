@@ -6,7 +6,7 @@ export function Tour({ go }: { go: (n: number) => void }) {
     <div className="tour">
       <section className="cover">
         <div>
-          <small>PRODUCT TOUR</small>
+          <small>60-SECOND TOUR</small>
           <h1>When should you open another counter?</h1>
           <p>
             Follow a visitor through a service desk, forecast arrivals and test
@@ -19,13 +19,20 @@ export function Tour({ go }: { go: (n: number) => void }) {
         </div>
         <video
           controls
-          muted
           playsInline
           preload="metadata"
           poster="/walkthrough.jpg"
           src="/walkthrough.webm"
-          aria-label="Silent walkthrough of synthetic queue tracking, demand forecasting, operations and staffing"
-        />
+          aria-label="Narrated QueueIQ walkthrough with staffing simulation and public demand benchmarks"
+        >
+          <track
+            kind="captions"
+            src="/tour.vtt"
+            srcLang="en"
+            label="English"
+            default
+          />
+        </video>
       </section>
       <h2 className="chapterTitle">Explore the workflow</h2>
       <div className="chapters">
@@ -67,8 +74,8 @@ export function Tour({ go }: { go: (n: number) => void }) {
         <h3>How to read the evidence</h3>
         <p>
           The reception clip uses saved detections. The browser detector runs
-          locally on your media. Staffing, forecast and identity tests use
-          simulated inputs. The demo includes no claims of field performance.
+          locally on your media. The benchmarks include labelled queue footage
+          and public service requests. Staffing outcomes are simulated.
         </p>
         <button onClick={() => go(3)}>
           Review methodology and benchmarks <ArrowRight />

@@ -36,44 +36,50 @@ try {
   await pause(1200);
   await p.screenshot({ path: "web-model/walkthrough.jpg", quality: 87 });
   await shot("monitor");
-  await pause(2300);
+
+  const start = Date.now();
+  async function until(seconds) {
+    await pause(Math.max(0, start + seconds * 1000 - Date.now()));
+  }
+  await until(9.5);
+  await nav("Simulation lab");
+  await until(14);
   await p
-    .locator(".analysisGrid")
-    .evaluate((el) =>
-      el.scrollIntoView({ behavior: "smooth", block: "center" }),
-    );
-  await pause(3000);
+    .locator(".twin")
+    .evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "center" }));
+  await until(19.5);
   await nav("Forecasts");
+  await p.locator(".timecards button").last().waitFor();
+  await until(24);
   await p.locator(".timecards button").last().click();
   await p
     .locator(".forecastGrid")
-    .evaluate((el) =>
-      el.scrollIntoView({ behavior: "smooth", block: "center" }),
-    );
-  await pause(1300);
+    .first()
+    .evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "center" }));
+  await until(26);
   await shot("forecast");
-  await pause(2100);
-  await nav("Operations");
-  await p.locator(".sensor").first().waitFor();
-  await pause(1200);
-  await shot("operations");
-  await pause(2200);
-  await nav("Simulation lab");
+  await until(29.5);
+  await nav("Project notes");
+  await until(39.5);
+  await p.getByRole("button", { name: "Chicago", exact: true }).click();
   await p
-    .locator(".twin")
-    .evaluate((el) =>
-      el.scrollIntoView({ behavior: "smooth", block: "center" }),
-    );
-  await pause(3300);
+    .getByRole("heading", { name: "Staffing trade-offs", exact: true })
+    .evaluate((e) => e.scrollIntoView({ behavior: "smooth", block: "start" }));
+  await until(49.5);
   await nav("Beat the AI");
+  await until(51);
   await p.getByText("Lunch surge", { exact: true }).click();
   await p.locator(".arena select").selectOption("4");
-  await pause(1200);
+  await until(54);
   await p.getByText("Run challenge", { exact: true }).click();
-  await pause(2900);
+  await until(60.5);
   const video = p.video();
   await context.close();
-  await video.saveAs("web-model/walkthrough.webm");
+  await video.saveAs(".local/tour-raw.webm");
+  const other = await browser.newPage({ viewport: size });
+  await other.goto("http://127.0.0.1:8798/#operations");
+  await other.locator(".sensor").first().waitFor();
+  await other.screenshot({ path: "docs/screens/operations.jpg", quality: 85 });
 } finally {
   await browser.close();
   await app.close();

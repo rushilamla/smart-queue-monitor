@@ -1,3 +1,4 @@
+import { Evidence } from "./Evidence";
 import { Readout } from "./Replay";
 import { Find } from "./Find";
 import {
@@ -341,6 +342,7 @@ function Notes() {
         ))}
       </aside>
       <section ref={doc} className="card panel notes">
+        <Evidence />
         <Vision />
         <PilotPanel />
         <Validation />

@@ -1,0 +1,62 @@
+export const chicagoStudy = {
+  hash: "c8a19bbed850cb0a389de7299a2c92e812e6ade49dd155fbe98f20417e43af58",
+  total: 137827,
+  scores: [
+    {
+      minutes: 5,
+      model: "Random forest",
+      tests: 864,
+      mae: 3.48,
+      baseline: 3.91,
+      coverage: 94.56,
+    },
+    {
+      minutes: 15,
+      model: "Random forest",
+      tests: 288,
+      mae: 7.98,
+      baseline: 9.79,
+      coverage: 92.71,
+    },
+    {
+      minutes: 30,
+      model: "Random forest",
+      tests: 144,
+      mae: 14.15,
+      baseline: 19.5,
+      coverage: 93.06,
+    },
+    {
+      minutes: 60,
+      model: "Random forest",
+      tests: 72,
+      mae: 25.54,
+      baseline: 42.92,
+      coverage: 98.61,
+    },
+  ],
+  plans: [
+    {
+      label: "Fixed · historical mean",
+      hours: 72,
+      requests: 13152,
+      mean: 476.44,
+      p95: 2614.22,
+    },
+    {
+      label: "Fixed · historical P95",
+      hours: 216,
+      requests: 13152,
+      mean: 0.08,
+      p95: 0,
+    },
+    {
+      label: "Previous hour",
+      hours: 93,
+      requests: 13152,
+      mean: 13.18,
+      p95: 80.29,
+    },
+    { label: "Forecast", hours: 89, requests: 13152, mean: 13.39, p95: 80.29 },
+  ],
+};

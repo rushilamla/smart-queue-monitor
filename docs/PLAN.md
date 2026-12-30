@@ -72,3 +72,7 @@ The public app now has a collapsible desktop sidebar, mobile tabs and workspace 
 The replay workspace uses white panels, blue navigation and controls, and dark overlays for readability on camera footage. Queue and service zones retain their amber and teal indicators.
 
 The public workspace now includes a camera attention filter, practice ticket order, relative forecast volumes, a scenario reset, a staffing layout preview and section links in project notes. The video and simulated scene use their native playback bars without a second timeline.
+
+## Evidence and release engineering
+
+[Public studies](STUDIES.md) compare two cities, seven annotated queue clips, two pedestrian sequences, colour-assisted recovery and browser throughput. Added accessibility and cross-engine CI, monitored release checks and the captioned tour. Physical handset verification, a second independent queue image collection and a consenting field partner remain open.

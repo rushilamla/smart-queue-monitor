@@ -13,10 +13,33 @@ jobs:
           cache: npm
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
       - run: npm ci
       - run: npm run check
       - run: npm run build
       - run: npm run benchmark
       - run: python -m pip install numpy opencv-python-headless "fastapi>=0.115,<1" "pydantic>=2.7,<3"
       - run: python -m unittest discover -s tests
+
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VITE_SUPABASE_URL: https://queueiq.invalid
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_test_fixture
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: python -m pip install opencv-python-headless
+      - run: npx playwright install --with-deps firefox webkit
+      - run: npm run showcase
+      - run: node tests/showcase.mjs
+      - run: node tests/library.mjs
+      - run: node tests/browsers.mjs
